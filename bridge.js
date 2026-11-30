@@ -168,9 +168,15 @@
     if (overlay) overlay.hidden = true;
     if (entered) return;
     entered = true;
-    // role comes from the account's app_metadata (set by the owner in Supabase); everyone else is a member
+    // role comes from the account's app_metadata (set by the owner in Supabase); everyone else is a member.
+    // Ask the server for the current user so a role granted after sign-in shows up without signing out.
     var meta = (session && session.user && session.user.app_metadata) || {};
     window.CAVE_ROLE = meta.role === "admin" ? "admin" : "member";
+    sb.auth.getUser().then(function (r) {
+      var m = (r.data && r.data.user && r.data.user.app_metadata) || {};
+      var role = m.role === "admin" ? "admin" : "member";
+      if (role !== window.CAVE_ROLE) { window.CAVE_ROLE = role; Object.keys(cache).forEach(refresh); }
+    }, function () {});
     sb.channel("docs-live").on("postgres_changes", { event: "*", schema: "public", table: "docs" }, function (p) {
       var col = (p.new && p.new.col) || (p.old && p.old.col);
       if (col) refresh(col); else Object.keys(cache).forEach(refresh);
@@ -191,10 +197,7 @@
     }
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
     sb.auth.getSession().then(function (res) {
-      if (res.data && res.data.session) {
-        // refresh once so a role the owner just granted shows up without signing out
-        sb.auth.refreshSession().then(function (r) { enter((r.data && r.data.session) || res.data.session); }, function () { enter(res.data.session); });
-      } else showLogin();
+      if (res.data && res.data.session) enter(res.data.session); else showLogin();
     });
     sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT") location.reload(); });
   }

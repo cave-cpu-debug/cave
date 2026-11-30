@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>منصة Cave</title>
 <meta name="theme-color" content="#0A0A0A">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,10 +13,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cave">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
-body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+/* app feel on phones: no pinch / double-tap zoom, and no auto-zoom when a field gets focus (iOS zooms below 16px) */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:900px){input,select,textarea{font-size:16px!important}}</style>
+<script>["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
+var __lt=0;document.addEventListener("touchend",function(e){var n=Date.now();if(n-__lt<300&&!e.target.closest("input,textarea,select"))e.preventDefault();__lt=n},{passive:false});</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="bridge.js"></script>
+<script src="config.js?v=202611300328"></script>
+<script src="bridge.js?v=202611300328"></script>
 </head>
 <body>
 
@@ -212,13 +217,16 @@ textarea{resize:vertical;min-height:70px}
   transform-style:preserve-3d;animation:ringSpin 40s linear infinite}
 .stage:hover .wring{animation-play-state:paused}
 @keyframes ringSpin{from{transform:translateZ(calc(var(--r)*-1 - 380px)) rotateZ(-5deg) rotateX(-7deg) rotateY(0deg)}to{transform:translateZ(calc(var(--r)*-1 - 380px)) rotateZ(-5deg) rotateX(-7deg) rotateY(-360deg)}}
-.stage{filter:brightness(.9)}
+/* no filter on the 3D stage: filters + preserve-3d make iOS Safari flicker the cards */
+.wring{will-change:transform}
+.rcard{-webkit-backface-visibility:visible;transform-style:flat}
+.rcard img{filter:brightness(.9)}
 .rcard{position:absolute;inset:0;border-radius:10px;overflow:hidden;transform:rotateY(calc(var(--k)*360deg/var(--n))) translateZ(var(--r));
   background:#151515;border:1px solid rgba(255,170,110,.75);backface-visibility:visible;
   box-shadow:0 0 0 1px rgba(255,106,31,.25),0 0 14px rgba(255,106,31,.55),0 0 34px rgba(255,80,10,.28),inset 0 0 12px rgba(255,120,50,.35),0 18px 40px rgba(0,0,0,.55)}
 .rcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,200,160,.16),rgba(255,255,255,0) 30%,rgba(0,0,0,0) 70%,rgba(255,106,31,.18))}
-.rcard img{width:100%;height:100%;object-fit:cover;display:block}
+.rcard img{width:100%;height:100%;object-fit:cover;display:block;background:radial-gradient(120% 90% at 50% 110%,rgba(255,106,31,.35),transparent 60%),#161210}
 .rcard.ph{display:grid;place-items:center;text-align:center;padding:10px;font-size:12px;color:#CFC9C2;
   background:radial-gradient(120% 80% at 50% 110%,rgba(255,106,31,.55),rgba(255,106,31,0) 60%),linear-gradient(160deg,#1d1d1d,#0d0d0d)}
 .rcard.ph b{display:block;font-family:var(--f-display);font-size:clamp(14px,1.6vw,20px);color:#FFF1E6;margin-bottom:4px}
@@ -434,7 +442,10 @@ const dbStore={
 };
 async function guard(p,okMsg){try{await p;if(okMsg)toast(okMsg)}catch(e){
   const code=e&&e.code;
-  if(code==="invalid_argument")toast("مش مسموح لك تعدّل هنا، أو البيانات مش مظبوطة");
+  const m=String((e&&e.message)||"");
+  if(/meeting dates/.test(m))toast("🔒 تواريخ المقابلات بيغيّرها المدير بس — الباقي اتحفظ لو مغيّرتش التاريخ");
+  else if(/delete not allowed/.test(m))toast("🔒 مسح العملاء للمدير بس");
+  else if(code==="invalid_argument")toast("مش مسموح لك تعدّل هنا، أو البيانات مش مظبوطة");
   else if(code==="quota_exceeded")toast("المساحة اتملت: امسح عملاء قديمين");
   else toast("الحفظ ما تمّش، جرّب تاني بعد شوية");
 }}
@@ -743,7 +754,8 @@ function ringHTML(works){
   const n=Math.max(14,imgs.length);
   const cards=[];
   for(let k=0;k<n;k++){
-    if(imgs.length){const w=imgs[k%imgs.length];cards.push(`<div class="rcard" style="--k:${k}"><img src="${esc(workUrl(w))}" alt="" loading="lazy"></div>`)}
+    // eager on purpose: cards turned away in 3D count as "not visible", so lazy images never start loading
+    if(imgs.length){const w=imgs[k%imgs.length];cards.push(`<div class="rcard" style="--k:${k}"><img src="${esc(workUrl(w))}" alt="" loading="eager" decoding="async"></div>`)}
     else{const [b,t]=RING_PH[k%RING_PH.length];cards.push(`<div class="rcard ph" style="--k:${k}"><div><b>${esc(b)}</b>${esc(t)}</div></div>`)}
   }
   const {cw,r}=ringSize(n);
@@ -781,7 +793,17 @@ function vHome(st){
   <div class="bento">${tiles.map(t=>`<a class="bcard ${t.c}" href="${t.h}"><span class="go" aria-hidden="true">←</span><span class="k">${esc(t.k)}</span>${t.n!==""?`<span class="n">${esc(String(t.n))}</span>`:""}<span class="t">${esc(t.t)}</span><span class="d">${esc(t.d)}</span></a>`).join("")}</div>
 `;
 }
+// Keep the spinning ring's DOM across re-renders (every data update re-renders the page): rebuilding it
+// re-decoded all images and restarted the animation, which looked like images flashing in and out.
+let ringKeep={key:"",el:null};
+function keepRing(){
+  const fresh=document.querySelector("#main .stage");if(!fresh)return;
+  const key=S.works.map(w=>w.id+"|"+workUrl(w)).sort().join(",")+"|"+window.innerWidth;
+  if(ringKeep.el&&ringKeep.key===key){fresh.replaceWith(ringKeep.el)}
+  else{ringKeep={key,el:fresh}}
+}
 function bindHome(){
+  keepRing();
   startTyper();
   const add=$("#homeAdd");if(add)add.onclick=()=>openLead(null);
 }
@@ -1194,6 +1216,9 @@ function bindClients(){
 }
 
 // ---------- lead modal ----------
+// Roles: outside Claude the bridge sets window.CAVE_ROLE from the signed-in account ("admin" or "member").
+// Only the admin may set or change meeting dates; the database enforces the same rule.
+function isAdmin(){return window.CAVE_ROLE===undefined||window.CAVE_ROLE==="admin"}
 function openLead(id,opts){
   const l=id?structuredClone(S.leads.find(x=>x.id===id)):{id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),stage:"s1",createdAt:today(),months:3,log:[]};
   if(!l)return;
@@ -1214,7 +1239,9 @@ function openLead(id,opts){
     <div class="field"><label for="m_months">مدة العقد (شهور)</label><input type="number" min="1" id="m_months" value="${esc(l.months||3)}"></div>
     <div class="field"><label for="m_owner">المسؤول</label><input id="m_owner" value="${esc(l.owner||"")}"></div>
     <div class="field"><label for="m_nextStep">الخطوة الجاية</label><input id="m_nextStep" value="${esc(opts&&opts.done?"":(l.nextStep||""))}" placeholder="مثلاً: مكالمة مراجعة عرض السعر"></div>
-    <div class="field"><label for="m_nextDate">تاريخها</label>${dateInput("m_nextDate",opts&&opts.done?"":(l.nextDate||""))}</div>
+    ${isAdmin()
+      ?`<div class="field"><label for="m_nextDate">تاريخها</label>${dateInput("m_nextDate",opts&&opts.done?"":(l.nextDate||""))}</div>`
+      :`<div class="field"><label for="m_nextDate">تاريخها</label><input id="m_nextDate" class="dmy" dir="ltr" disabled value="${esc(fmtDMY(l.nextDate||""))}" placeholder="المدير هيحدده"><div class="note">🔒 التاريخ بيحدده المدير بس</div></div>`}
     <div class="field" id="lostWrap" ${l.stage==="s9"?"":"hidden"}><label for="m_lost">سبب الخسارة</label><select id="m_lost"><option value="">—</option>${LOST.map(r=>`<option ${l.lostReason===r?"selected":""}>${esc(r)}</option>`).join("")}</select></div>
     <div class="field full" style="margin-top:4px"><h3>الحسابات</h3></div>
     ${[["ig","إنستجرام"],["fb","فيسبوك"],["tt","تيك توك"],["site","الموقع"]].map(([k,n])=>`<div class="field"><label for="m_ln_${k}">${n}</label><input id="m_ln_${k}" dir="ltr" placeholder="لينك أو @اسم الحساب" value="${esc((l.links||{})[k]||"")}"></div>`).join("")}
@@ -1230,7 +1257,7 @@ function openLead(id,opts){
    </form>
    <div class="sheet-f"><button class="btn primary" id="mSave" type="button">احفظ</button>
     ${id?`<button class="btn" id="mAudit" type="button">${l.audit?"افتح التحليل":"حلّل العميل"}</button>`:""}
-    ${id?`<span id="delWrap"><button class="btn danger" id="mDel" type="button">امسح</button></span>`:""}
+    ${id&&isAdmin()?`<span id="delWrap"><button class="btn danger" id="mDel" type="button">امسح</button></span>`:""}
     <span class="note">${l.monthly?`قيمة العقد: ${egp(contract(l))} · احتمال القفل ${pct(prob(l.stage))}`:""}</span></div>
    ${(l.log&&l.log.length)?`<div class="log"><h3 style="margin-bottom:6px">السجل</h3>${[...l.log].reverse().map(x=>`<div class="log-item"><time>${esc(x.t)}</time>${esc(x.text)}</div>`).join("")}</div>`:""}
   </div></div>`;
@@ -1244,7 +1271,7 @@ function openLead(id,opts){
   $("#mSave").onclick=async()=>{
     const g=k=>$("#m_"+k).value.trim();
     if(!g("company")){$("#m_company").focus();toast("اكتب اسم الشركة");return}
-    const nd=parseDMY($("#m_nextDate").value);
+    const nd=isAdmin()?parseDMY($("#m_nextDate").value):(l.nextDate||"");
     if(nd===null){$("#m_nextDate").focus();toast("التاريخ مش مظبوط. اكتبه يوم/شهر/سنة، مثلاً 30/11/2026");return}
     const prevStage=l.stage;
     Object.assign(l,{company:g("company"),sector:g("sector"),contact:g("contact"),phone:g("phone"),source:g("source"),stage:g("stage"),
@@ -1261,7 +1288,7 @@ function openLead(id,opts){
     close();await guard(store.saveLead(l),isOpen(l)&&!l.nextDate?null:"اتحفظ");
   };
   if(id)$("#mAudit").onclick=()=>{close();selectAudit(id);if(location.hash!=="#analysis")location.hash="#analysis";else render()};
-  if(id)$("#mDel").onclick=()=>{
+  if(id&&$("#mDel"))$("#mDel").onclick=()=>{
     $("#delWrap").innerHTML=`<span class="confirm">هتمسح ${esc(l.company)} نهائياً؟ <button class="btn sm danger" id="mDelYes" type="button">أيوه امسح</button><button class="btn sm" id="mDelNo" type="button">لأ</button></span>`;
     $("#mDelYes").onclick=async()=>{close();await guard(store.delLead(l.id),"اتمسح")};
     $("#mDelNo").onclick=()=>openLead(id);

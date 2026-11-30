@@ -17,7 +17,7 @@
   }
   function mapErr(e) {
     var msg = (e && e.message) || "error";
-    var code = (e && (e.code === "42501" || /row-level security|permission/i.test(msg))) ? "invalid_argument" : "unavailable";
+    var code = (e && (e.code === "42501" || e.code === "P0001" || /row-level security|permission|cave:/i.test(msg))) ? "invalid_argument" : "unavailable";
     return { code: code, message: msg };
   }
   function docSnap(id, row) {
@@ -149,7 +149,7 @@
               msg.textContent = /invalid/i.test(res.error.message) ? "الإيميل أو الباسورد غلط." : "مقدرناش ندخل دلوقتي. اتأكد من النت وجرّب تاني.";
               return;
             }
-            enter();
+            enter(res.data && res.data.session);
           });
       });
     }
@@ -162,10 +162,13 @@
     }
   }
   var entered = false;
-  function enter() {
+  function enter(session) {
     if (overlay) overlay.hidden = true;
     if (entered) return;
     entered = true;
+    // role comes from the account's app_metadata (set by the owner in Supabase); everyone else is a member
+    var meta = (session && session.user && session.user.app_metadata) || {};
+    window.CAVE_ROLE = meta.role === "admin" ? "admin" : "member";
     sb.channel("docs-live").on("postgres_changes", { event: "*", schema: "public", table: "docs" }, function (p) {
       var col = (p.new && p.new.col) || (p.old && p.old.col);
       if (col) refresh(col); else Object.keys(cache).forEach(refresh);
@@ -186,7 +189,10 @@
     }
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
     sb.auth.getSession().then(function (res) {
-      if (res.data && res.data.session) enter(); else showLogin();
+      if (res.data && res.data.session) {
+        // refresh once so a role the owner just granted shows up without signing out
+        sb.auth.refreshSession().then(function (r) { enter((r.data && r.data.session) || res.data.session); }, function () { enter(res.data.session); });
+      } else showLogin();
     });
     sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT") location.reload(); });
   }

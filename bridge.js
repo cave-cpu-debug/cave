@@ -66,9 +66,11 @@
         return this.set(Object.assign({}, row ? row.data : {}, data));
       },
       delete: function () {
-        return sb.from("docs").delete().eq("col", col).eq("id", id).then(function (res) {
+        // a delete the rules refuse removes 0 rows without an error, so ask for the deleted row back and check
+        return sb.from("docs").delete().eq("col", col).eq("id", id).select("id").then(function (res) {
           if (res.error) throw mapErr(res.error);
           refresh(col);
+          if (!res.data || !res.data.length) throw { code: "invalid_argument", message: "cave: delete not allowed" };
         });
       },
       onSnapshot: function (next) {

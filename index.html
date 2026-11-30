@@ -293,6 +293,14 @@ textarea{resize:vertical;min-height:70px}
 }
 @media (prefers-reduced-motion:reduce){.neon,.neon .w.in,.neon .w.out{animation:none}.work,.work img,.bcard{transition:none}}
 
+/* Phones: never let the page slide sideways. iOS Safari does not clip 3D-transformed children with
+   overflow:hidden alone, so clip at the page, the hero and the ring's own stage. */
+html,body{overflow-x:hidden;max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+.horizon{contain:paint}
+.stage{overflow:hidden;touch-action:pan-y}
+main.wrap,header.top{max-width:100vw}
+
 /* Cave skin — kept last so it wins over the base component rules */
 .tile,.panel,.area,.script,.task,.empty{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--surface);box-shadow:var(--shadow)}
 .col{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--surface);border:1px solid var(--line)}

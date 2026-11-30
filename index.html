@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منصة Cave</title>
+<meta name="theme-color" content="#0A0A0A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cave">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="bridge.js"></script>
+</head>
+<body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@300;500;600;700&display=swap">
+<style>
+/* Layout: Cave brand shell — a black "cave" band on top carrying the white wordmark and the view tabs (arch-shaped active tab, echoing the arch inside the logo's "a"), one working view at a time below. Monochrome brand: black/white accent, semantic colors only for state. RTL. */
+/* Deliberately single-theme: the cave is dark, light comes from the ember-orange arc at its mouth (from the reference). */
+:root{
+  --bg:#0A0A0A; --surface:#121212; --surface-2:#1B1B1B; --line:#262626;
+  --ink:#F3F1EE; --muted:#9A9690; --accent:#FF6A1F; --accent-2:#FF9A4D; --accent-ink:#FFFFFF; --accent-soft:#2A170D;
+  --btn:#E4540F;
+  --warn:#F0A64A; --warn-soft:#33240F; --bad:#F2705F; --bad-soft:#3A1C18; --good:#5FD08A; --good-soft:#132C1D;
+  --hdr-bg:#0A0A0A; --hdr-ink:#F3F1EE; --hdr-muted:#8E8A84; --hdr-soft:#1A1A1A; --hdr-line:#1C1C1C;
+  --glow:rgba(255,106,31,.55);
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.35);
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --r:12px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.6;direction:rtl}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--hdr-bg)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1280px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--hdr-bg);color:var(--hdr-ink);border-bottom:1px solid var(--hdr-line)}
+.top-row{display:flex;align-items:center;gap:14px;padding-block:14px 8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:30px;width:auto;display:block}
+.brand small{font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--hdr-muted);border-inline-start:1px solid var(--hdr-soft);padding-inline-start:12px;line-height:1.3}
+.spacer{flex:1}
+header .status{color:var(--hdr-muted)}
+header :focus-visible{outline-color:var(--accent)}
+header.top{background:rgba(10,10,10,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:4px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--hdr-muted);padding:7px 14px;border-radius:999px;font-weight:500;display:flex;gap:6px;align-items:center;border:1px solid transparent;transition:color .15s,background .15s}
+nav.tabs a:hover{color:var(--hdr-ink);background:var(--hdr-soft)}
+nav.tabs a[aria-current="page"]{color:var(--hdr-ink);font-weight:600;background:linear-gradient(180deg,rgba(255,106,31,.16),rgba(255,106,31,.04));border-color:rgba(255,122,47,.35);box-shadow:0 0 18px rgba(255,106,31,.18)}
+/* ember glow from the cave mouth, fixed behind everything */
+body{background:radial-gradient(1200px 420px at 50% -120px,rgba(255,106,31,.16),transparent 70%),var(--bg);background-attachment:fixed}
+/* dashboard hero: the arc of light */
+.horizon{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:#080808;padding:26px 22px 70px;margin-bottom:16px;isolation:isolate}
+.horizon::before{content:"";position:absolute;inset-inline:-30%;top:58%;aspect-ratio:1;border-radius:50%;z-index:-1;
+  background:radial-gradient(closest-side,#080808 96%,transparent 100%);
+  box-shadow:0 -1px 0 rgba(255,190,140,.95),0 -10px 34px rgba(255,106,31,.75),0 -40px 110px rgba(255,80,10,.38),0 -90px 200px rgba(255,60,0,.18)}
+.horizon h1{font-size:clamp(22px,3.4vw,32px);font-weight:600;letter-spacing:-.01em}
+.horizon p{color:var(--muted);margin:6px 0 0;max-width:60ch}
+.horizon .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ember{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:999px;color:#FFD9C2;background:rgba(255,106,31,.14);border:1px solid rgba(255,122,47,.4)}
+.ember.quiet{color:var(--muted);background:rgba(255,255,255,.04);border-color:var(--line)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+main{padding-block:20px 60px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:15px}
+.sub{color:var(--muted);margin:4px 0 0}
+.view-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:linear-gradient(180deg,#FF7A2F,var(--btn));border-color:#FF7A2F;color:var(--accent-ink);box-shadow:0 0 0 1px rgba(255,122,47,.25),0 6px 18px rgba(255,90,20,.25)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:hover{border-color:rgba(255,122,47,.6)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.danger{color:var(--bad);border-color:var(--bad-soft)}
+.btn.sm{padding:4px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.tile .lbl{color:var(--muted);font-size:12.5px}
+.tile .val{font-family:var(--f-display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .val.bad{color:var(--bad)} .tile .val.good{color:var(--good)}
+.tile .hint{font-size:12px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel h2{margin-bottom:12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.bar-row{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.bar{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:5px}
+.num{font-variant-numeric:tabular-nums;text-align:left;direction:ltr}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:12px}
+td.n,th.n{text-align:left;font-variant-numeric:tabular-nums}
+.scroll-x{overflow-x:auto}
+.progress{margin-top:8px}
+.progress .bar{height:8px}
+/* Pipeline */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input[type="date"],input.dmy{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+input.dmy.bad{border-color:var(--bad);background:var(--bad-soft)}
+.dchips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.chip{font:inherit;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+textarea{resize:vertical;min-height:70px}
+.toolbar input{max-width:260px}
+.toolbar select{width:auto}
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+.col{flex:0 0 250px;background:var(--surface-2);border-radius:var(--r);padding:10px;min-height:120px}
+.col.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.col-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:6px}
+.col-h b{font-size:13px}
+.col-h span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--accent)}
+.card .c-name{font-weight:600}
+.card .c-meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.ex{background:var(--warn-soft);color:var(--warn)}
+/* Today */
+.task{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px;flex-wrap:wrap}
+.task .t-main{flex:1;min-width:200px}
+.task .t-step{font-size:13px;color:var(--muted)}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted);background:var(--surface)}
+/* forms */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.field.full{grid-column:1/-1}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(8,15,13,.45);z-index:20;display:grid;place-items:center;padding:16px}
+.sheet{background:var(--surface);border-radius:14px;width:min(760px,100%);max-height:calc(100% - 32px);overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sheet-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sheet-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.log{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.log-item{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.log-item time{color:var(--muted);font-size:12px;margin-inline-end:8px;font-variant-numeric:tabular-nums}
+.confirm{background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* playbook */
+.pb{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+.pb-nav{position:sticky;top:130px;display:flex;flex-direction:column;gap:2px}
+.pb-nav button{font:inherit;text-align:right;background:none;border:0;padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer}
+.pb-nav button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.script{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.script-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.script p,.script li{max-width:68ch}
+.script pre{white-space:pre-wrap;font-family:var(--f-body);background:var(--surface-2);padding:12px;border-radius:8px;margin:0;line-height:1.8}
+.script ol,.script ul{padding-inline-start:20px;margin:6px 0}
+.obj{display:grid;gap:10px}
+.obj div{border-inline-start:3px solid var(--accent);padding-inline-start:10px}
+.obj b{display:block}
+.calc-out{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.note{font-size:12.5px;color:var(--muted)}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;z-index:30;font-weight:500}
+.status{font-size:12px;color:var(--muted)}
+/* analysis */
+.an-top{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}
+.areas{display:grid;gap:12px}
+.area{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.area-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.chk:last-child{border-bottom:0}
+.chk input{width:18px;height:18px;flex:none;margin-top:3px;accent-color:var(--accent)}
+.score-card{position:sticky;top:130px;display:grid;gap:12px}
+.ring{--v:0;width:120px;height:120px;border-radius:50%;margin:0 auto;display:grid;place-items:center;
+  background:conic-gradient(var(--ring-c,var(--accent)) calc(var(--v)*1%),var(--surface-2) 0)}
+.ring>div{width:92px;height:92px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-family:var(--f-display);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.mini{display:grid;grid-template-columns:1fr 44px;gap:6px;align-items:center;font-size:12.5px}
+.ai-out{white-space:pre-wrap;line-height:1.9;background:var(--surface-2);border-radius:8px;padding:14px;min-height:60px}
+.opps li{margin-bottom:4px}
+.dirty{color:var(--warn);font-size:12.5px;font-weight:600}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+@media (max-width:900px){.an-top{grid-template-columns:1fr}.score-card{position:static}}
+@media (max-width:720px){
+  .pb{grid-template-columns:1fr}
+  .pb-nav{position:static;flex-direction:row;overflow-x:auto}
+  .pb-nav button{flex:none}
+  .bar-row{grid-template-columns:100px 1fr 74px}
+  .col{flex-basis:230px}
+}
+/* ---------- home ---------- */
+.home-hero{padding:46px 24px 120px;text-align:center}
+.home-hero .eyebrow{display:inline-flex;gap:8px;align-items:center;margin-bottom:18px}
+.home-hero h1{font-size:clamp(28px,5.2vw,54px);font-weight:600;line-height:1.25;letter-spacing:-.015em;min-height:2.6em}
+/* 3D ring of our work, spinning behind the headline */
+.home-hero{padding-bottom:110px}
+/* Hero like the Trionn reference: two big offset headline lines (Arabic top-right, English bottom-left)
+   and a curved band of wide work cards turning in front of them. */
+.hero-stack{position:relative;height:clamp(340px,44vw,520px);margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hl{position:absolute;z-index:1;margin:0;font-family:var(--f-display);font-weight:300;line-height:1;letter-spacing:-.02em;color:#EFEBE6;white-space:nowrap;
+  text-shadow:0 0 40px rgba(255,106,31,.18)}
+.hl1{top:4%;right:2%;font-size:clamp(40px,8.4vw,118px)}
+.hl2{bottom:6%;left:2%;font-size:clamp(34px,7.2vw,104px);direction:ltr;font-weight:300;letter-spacing:-.035em}
+.stage{position:absolute;inset:0;z-index:2;perspective:1000px;perspective-origin:50% 45%;pointer-events:auto}
+.wring{position:absolute;left:50%;top:50%;width:var(--cw);height:calc(var(--cw)*.62);margin-left:calc(var(--cw)/-2);margin-top:calc(var(--cw)*-.31);
+  transform-style:preserve-3d;animation:ringSpin 40s linear infinite}
+.stage:hover .wring{animation-play-state:paused}
+@keyframes ringSpin{from{transform:translateZ(calc(var(--r)*-1 - 380px)) rotateZ(-5deg) rotateX(-7deg) rotateY(0deg)}to{transform:translateZ(calc(var(--r)*-1 - 380px)) rotateZ(-5deg) rotateX(-7deg) rotateY(-360deg)}}
+.stage{filter:brightness(.9)}
+.rcard{position:absolute;inset:0;border-radius:10px;overflow:hidden;transform:rotateY(calc(var(--k)*360deg/var(--n))) translateZ(var(--r));
+  background:#151515;border:1px solid rgba(255,170,110,.75);backface-visibility:visible;
+  box-shadow:0 0 0 1px rgba(255,106,31,.25),0 0 14px rgba(255,106,31,.55),0 0 34px rgba(255,80,10,.28),inset 0 0 12px rgba(255,120,50,.35),0 18px 40px rgba(0,0,0,.55)}
+.rcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,200,160,.16),rgba(255,255,255,0) 30%,rgba(0,0,0,0) 70%,rgba(255,106,31,.18))}
+.rcard img{width:100%;height:100%;object-fit:cover;display:block}
+.rcard.ph{display:grid;place-items:center;text-align:center;padding:10px;font-size:12px;color:#CFC9C2;
+  background:radial-gradient(120% 80% at 50% 110%,rgba(255,106,31,.55),rgba(255,106,31,0) 60%),linear-gradient(160deg,#1d1d1d,#0d0d0d)}
+.rcard.ph b{display:block;font-family:var(--f-display);font-size:clamp(14px,1.6vw,20px);color:#FFF1E6;margin-bottom:4px}
+.rcard.ph:nth-child(3n+2){background:linear-gradient(160deg,#F3F1EE,#D9D4CD);color:#2A2622}
+.rcard.ph:nth-child(3n+2) b{color:#111}
+.rcard.ph:nth-child(3n){background:radial-gradient(90% 70% at 30% 20%,rgba(255,154,77,.9),rgba(255,106,31,.2) 55%,#120a05)}
+.home-hero .lead,.home-hero .ctas{position:relative;z-index:2}
+@media (max-width:900px){.hl{white-space:normal;max-width:96%;text-wrap:balance}}
+@media (max-width:620px){.hero-stack{height:320px}.hl1{top:0;right:0;font-size:clamp(26px,8.6vw,40px);text-align:right}
+  .hl2{bottom:2%;left:0;font-size:clamp(22px,7.4vw,34px);text-align:left}
+  .home-hero{padding-inline:12px}}
+@media (prefers-reduced-motion:reduce){.wring{animation:none;transform:translateZ(calc(var(--r)*-1 - 380px)) rotateZ(-5deg) rotateX(-7deg)}}
+.hl.neon{animation:none;text-shadow:0 0 40px rgba(255,106,31,.18)}
+/* neon headline */
+.neon{color:#FFF1E6;
+  text-shadow:0 0 4px rgba(255,220,190,.95),0 0 12px rgba(255,150,80,.9),0 0 28px rgba(255,106,31,.75),0 0 60px rgba(255,80,10,.5),0 0 110px rgba(255,60,0,.3);
+  animation:neonHum 5s ease-in-out infinite}
+@keyframes neonHum{
+  0%,100%{text-shadow:0 0 4px rgba(255,220,190,.95),0 0 12px rgba(255,150,80,.9),0 0 28px rgba(255,106,31,.75),0 0 60px rgba(255,80,10,.5),0 0 110px rgba(255,60,0,.3)}
+  50%{text-shadow:0 0 3px rgba(255,220,190,.85),0 0 9px rgba(255,150,80,.75),0 0 20px rgba(255,106,31,.6),0 0 44px rgba(255,80,10,.38),0 0 80px rgba(255,60,0,.2)}
+  92%{opacity:1}93%{opacity:.82}94%{opacity:1}}
+.neon .w{display:inline-block;will-change:filter,opacity,transform}
+.neon .w.in{animation:wIn 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*140ms)}
+.neon .w.out{animation:wOut .55s ease-in forwards;animation-delay:calc(var(--i)*60ms)}
+@keyframes wIn{from{opacity:0;filter:blur(16px);transform:translateY(10px) scale(1.06)}60%{opacity:1;filter:blur(2px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes wOut{to{opacity:0;filter:blur(16px);transform:translateY(-8px) scale(.97)}}
+.home-hero p.lead{color:var(--muted);max-width:56ch;margin:12px auto 0;font-size:15.5px}
+.home-hero .ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.horizon.home-hero::before{top:62%}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-64px;position:relative;z-index:1}
+.bcard{display:flex;flex-direction:column;gap:6px;min-height:150px;padding:16px;border-radius:16px;border:1px solid var(--line);text-decoration:none;color:var(--ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%),var(--surface);box-shadow:var(--shadow);transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+.bcard:hover{transform:translateY(-3px);border-color:rgba(255,122,47,.55);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 24px rgba(255,106,31,.12)}
+.bcard .k{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.bcard .n{font-family:var(--f-display);font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.bcard .t{font-family:var(--f-display);font-weight:600;font-size:16px}
+.bcard .d{font-size:13px;color:var(--muted);margin-top:auto}
+.bcard.wide{grid-column:span 2}
+.bcard.tall{grid-row:span 2}
+.bcard.hot{border-color:rgba(255,122,47,.45)}
+.bcard.hot::after{content:"";position:absolute;inset:auto -30% -70% -30%;height:120%;border-radius:50%;box-shadow:0 -1px 0 rgba(255,190,140,.7),0 -14px 40px rgba(255,106,31,.45);pointer-events:none}
+.bcard .go{position:absolute;top:14px;inset-inline-start:auto;inset-inline-end:14px;color:var(--muted);font-size:18px;transition:color .2s,transform .2s}
+.bcard:hover .go{color:var(--accent);transform:translateX(-3px)}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:38px 0 14px}
+.sec-h h2{font-size:24px;font-weight:600}
+.sec-h .idx{font-family:var(--f-display);color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+/* works gallery: expanding panels */
+.works{display:flex;gap:10px;height:440px}
+.work{position:relative;flex:1 1 0;min-width:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111;cursor:pointer;transition:flex-grow .55s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.work.on{flex-grow:3.4;border-color:rgba(255,122,47,.5)}
+.work img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform .8s,filter .5s;filter:saturate(.85) brightness(.7)}
+.work.on img{transform:scale(1);filter:none}
+.work .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.85))}
+.work .cap{position:absolute;inset-inline:18px;bottom:16px;opacity:0;transform:translateY(8px);transition:opacity .35s .15s,transform .35s .15s}
+.work.on .cap{opacity:1;transform:none}
+.work .cap b{display:block;font-family:var(--f-display);font-size:clamp(18px,2.4vw,28px);font-weight:600;letter-spacing:-.01em}
+.work .cap span{color:#D8D4CE;font-size:13px}
+.work .num{position:absolute;top:14px;inset-inline-start:14px;font-family:var(--f-display);font-size:13px;color:#EDE9E4;opacity:.85;font-variant-numeric:tabular-nums}
+.work .vlabel{position:absolute;bottom:18px;inset-inline-start:50%;transform:translateX(50%) rotate(-90deg);transform-origin:center;white-space:nowrap;font-size:13px;color:#EDE9E4;opacity:.8;transition:opacity .2s}
+.work.on .vlabel{opacity:0}
+.work .edit{position:absolute;top:10px;inset-inline-end:10px;opacity:0;transition:opacity .2s}
+.work.on .edit{opacity:1}
+.work.slot{display:grid;place-items:center;text-align:center;border-style:dashed;background:repeating-linear-gradient(135deg,#101010 0 12px,#131313 12px 24px);color:var(--muted);font-size:13px;padding:12px}
+.work.slot .plus{display:block;font-size:30px;color:var(--accent);margin-bottom:6px}
+.work.slot.on{flex-grow:2}
+@media (max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.bcard.tall{grid-row:auto}}
+@media (max-width:620px){
+  .works{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .work,.work.on,.work.slot.on{flex:0 0 78%;height:380px;scroll-snap-align:center}
+  .work .cap{opacity:1;transform:none}.work .vlabel{display:none}.work img{filter:none}
+  .home-hero{padding:34px 16px 100px}
+}
+@media (prefers-reduced-motion:reduce){.neon,.neon .w.in,.neon .w.out{animation:none}.work,.work img,.bcard{transition:none}}
+
+/* Cave skin — kept last so it wins over the base component rules */
+.tile,.panel,.area,.script,.task,.empty{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--surface);box-shadow:var(--shadow)}
+.col{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--surface);border:1px solid var(--line)}
+.card{background:var(--surface-2);border-color:#2A2A2A;box-shadow:none}
+.card:hover{border-color:rgba(255,122,47,.6);box-shadow:0 0 0 1px rgba(255,122,47,.15),0 6px 20px rgba(255,106,31,.08)}
+.bar>span{background:linear-gradient(90deg,var(--accent-2),var(--accent));box-shadow:0 0 10px rgba(255,106,31,.45)}
+.tile .val{letter-spacing:-.01em}
+.pb-nav button[aria-pressed="true"]{background:rgba(255,106,31,.12);color:#FFD9C2}
+.chip:hover{color:#FFD9C2}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,122,47,.7);box-shadow:0 0 0 3px rgba(255,106,31,.15)}
+.sheet{background:var(--surface);border:1px solid var(--line)}
+.overlay{background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.toast{background:#1E1E1E;color:var(--ink);border:1px solid rgba(255,122,47,.4)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand"><img src="cave-logo.png" alt="Cave" width="115" height="30"><small>منصة السيلز<br>والعملاء وخطط النمو</small></div>
+      <div class="spacer"></div>
+      <span class="status" id="sync">جاري التحميل…</span>
+      <button class="btn primary" id="addLead" type="button">＋ عميل محتمل</button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="الأقسام">
+      <a href="#home" data-v="home">الرئيسية</a>
+      <a href="#dashboard" data-v="dashboard">الداشبورد</a>
+      <a href="#today" data-v="today">متابعات النهارده <span class="badge" id="todayBadge" hidden>0</span></a>
+      <a href="#pipeline" data-v="pipeline">مراحل البيع</a>
+      <a href="#analysis" data-v="analysis">تحليل العملاء</a>
+      <a href="#clients" data-v="clients">عملاءنا وخطط النمو</a>
+      <a href="#activity" data-v="activity">النشاط اليومي</a>
+      <a href="#targets" data-v="targets">الأهداف</a>
+      <a href="#playbook" data-v="playbook">السكريبتات</a>
+      <a href="#setup" data-v="setup">الباقات والإعدادات</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+<div id="modalRoot"></div>
+
+<script>
+(function(){
+"use strict";
+// ---------- constants ----------
+const STAGES=[
+ {k:"s1",n:"Lead جديد",p:.05},{k:"s2",n:"تم التواصل",p:.05},{k:"s3",n:"رد / مهتم",p:.10},
+ {k:"s4",n:"مؤهَّل",p:.20},{k:"s5",n:"اجتماع اكتشاف",p:.35},{k:"s6",n:"عرض سعر اتبعت",p:.50},
+ {k:"s7",n:"تفاوض",p:.70},{k:"s8",n:"كسبناه",p:1},{k:"s9",n:"خسرناه",p:0}];
+const SOURCES=["ترشيح عميل","شريك","تواصل مباشر - واتساب","تواصل مباشر - إنستجرام","تواصل مباشر - لينكدإن","جوجل ماب","محتوى / أورجانيك","إعلانات","معارف","أخرى"];
+const LOST=["السعر","مردش","اختار منافس","مش وقته","ميزانية صغيرة","مش صاحب القرار","أخرى"];
+const DEFAULT_CFG={
+  targets:{clients:5,avg:15000,months:3,close:.30,meetProp:.70,replyMeet:.40,replyRate:.08,days:22},
+  stageProb:Object.fromEntries(STAGES.map(s=>[s.k,s.p])),
+  packages:[
+    {name:"Starter",price:0,desc:"حضور منتظم: محتوى شهري + إعلانات على منصة واحدة + تقرير شهري"},
+    {name:"Growth",price:0,desc:"ليدز ومبيعات: محتوى + إعلانات ميتا + تقرير كل أسبوعين + سكريبت رد واتساب"},
+    {name:"Scale",price:0,desc:"نمو سريع: ميتا + تيك توك + جوجل + تصوير شهري + Landing page + تقرير أسبوعي"}
+  ]
+};
+const ACT_FIELDS=[["outreach","رسايل أول تواصل"],["followups","متابعات"],["replies","ردود إيجابية"],["booked","اجتماعات اتحجزت"],["held","اجتماعات حصلت"],["proposals","عروض أسعار"],["won","تعاقدات"]];
+
+// ---------- state ----------
+const S={leads:[],activity:[],clients:[],works:[],cfg:structuredClone(DEFAULT_CFG),mode:"loading",view:"home",filter:{q:"",src:"",owner:""},pbSec:"outreach"};
+let db=null, store=null;
+
+// ---------- helpers ----------
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+// Dates are typed day/month/year (Egyptian order) and stored as YYYY-MM-DD.
+const toWestern=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+function parseDMY(s){
+  s=toWestern(s).trim();if(!s)return "";
+  let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/),d,mo,y;
+  if(m){y=+m[1];mo=+m[2];d=+m[3]}
+  else{m=s.match(/^(\d{1,2})\s*[\/\-\.\s]\s*(\d{1,2})(?:\s*[\/\-\.\s]\s*(\d{2,4}))?$/);if(!m)return null;
+    d=+m[1];mo=+m[2];y=m[3]?+m[3]:new Date().getFullYear();if(y<100)y+=2000}
+  const dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return ymd(dt);
+}
+const fmtDMY=v=>{if(!v)return "";const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"/"+m[2]+"/"+m[1]:String(v)};
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return ymd(d)}
+function dateInput(id,val,extra){
+  return `<input id="${id}" class="dmy" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="يوم/شهر/سنة — مثلاً 30/11/2026" value="${esc(fmtDMY(val))}" ${extra||""}>
+  <div class="dchips">${[[0,"النهارده"],[1,"بكرة"],[3,"بعد 3 أيام"],[7,"بعد أسبوع"]].map(([n,t])=>`<button type="button" class="chip" data-dset="${id}" data-days="${n}">${t}</button>`).join("")}</div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dset]");if(!b)return;const i=document.getElementById(b.dataset.dset);if(!i)return;
+  i.value=fmtDMY(addDays(Number(b.dataset.days)||0));i.classList.remove("bad");i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}))});
+document.addEventListener("input",e=>{const i=e.target;if(i&&i.classList&&i.classList.contains("dmy"))i.classList.toggle("bad",parseDMY(i.value)===null)});
+const fmtN=n=>(Number(n)||0).toLocaleString("en-US",{maximumFractionDigits:0});
+const egp=n=>fmtN(n)+" ج.م";
+const pct=n=>Math.round((Number(n)||0)*100)+"%";
+const stageName=k=>(STAGES.find(s=>s.k===k)||{}).n||"";
+const prob=k=>{const v=S.cfg.stageProb&&S.cfg.stageProb[k];return typeof v==="number"?v:(STAGES.find(s=>s.k===k)||{p:0}).p};
+const isOpen=l=>l.stage!=="s8"&&l.stage!=="s9";
+const contract=l=>(Number(l.monthly)||0)*(Number(l.months)||1);
+const weighted=l=>contract(l)*prob(l.stage);
+const overdue=l=>isOpen(l)&&l.nextDate&&l.nextDate<today();
+const dueToday=l=>isOpen(l)&&l.nextDate===today();
+const monthKey=d=>(d||"").slice(0,7);
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function setSync(txt){$("#sync").textContent=txt}
+
+// ---------- storage layer ----------
+const LS_KEY="sales-app-local-v1";
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS_KEY)||"null")}catch(e){return null}}
+function lsSave(){try{localStorage.setItem(LS_KEY,JSON.stringify({leads:S.leads,activity:S.activity,clients:S.clients,cfg:S.cfg}))}catch(e){}}
+const localStore={
+  async saveLead(l){const i=S.leads.findIndex(x=>x.id===l.id);if(i>=0)S.leads[i]=l;else S.leads.push(l);lsSave();render()},
+  async delLead(id){S.leads=S.leads.filter(x=>x.id!==id);lsSave();render()},
+  async saveAct(a){const i=S.activity.findIndex(x=>x.id===a.id);if(i>=0)S.activity[i]=a;else S.activity.push(a);lsSave();render()},
+  async delAct(id){S.activity=S.activity.filter(x=>x.id!==id);lsSave();render()},
+  async saveCfg(c){S.cfg=c;lsSave();render()},
+  async saveClient(c){const i=S.clients.findIndex(x=>x.id===c.id);if(i>=0)S.clients[i]=c;else S.clients.push(c);lsSave();render()},
+  async delClient(id){S.clients=S.clients.filter(x=>x.id!==id);lsSave();render()}
+};
+function strip(o){const c={...o};delete c.id;return c}
+const dbStore={
+  async saveLead(l){await db.collection("leads").doc(l.id).set(strip(l))},
+  async delLead(id){await db.collection("leads").doc(id).delete()},
+  async saveAct(a){await db.collection("activity").doc(a.id).set(strip(a))},
+  async delAct(id){await db.collection("activity").doc(id).delete()},
+  async saveCfg(c){await db.doc("config/main").set(c)},
+  async saveClient(c){await db.collection("clients").doc(c.id).set(strip(c))},
+  async delClient(id){await db.collection("clients").doc(id).delete()}
+};
+async function guard(p,okMsg){try{await p;if(okMsg)toast(okMsg)}catch(e){
+  const code=e&&e.code;
+  if(code==="invalid_argument")toast("مش مسموح لك تعدّل هنا، أو البيانات مش مظبوطة");
+  else if(code==="quota_exceeded")toast("المساحة اتملت: امسح عملاء قديمين");
+  else toast("الحفظ ما تمّش، جرّب تاني بعد شوية");
+}}
+
+function startLocal(reason){
+  S.mode="local";store=localStore;
+  const d=lsLoad();
+  if(d){S.leads=d.leads||[];S.activity=d.activity||[];S.clients=d.clients||[];S.cfg=Object.assign(structuredClone(DEFAULT_CFG),d.cfg||{})}
+  setSync(reason||"وضع محلي");render();
+}
+function startDb(){
+  S.mode="db";store=dbStore;let got=0;
+  const timer=setTimeout(()=>{if(got<3)setSync("البيانات لسه ما وصلتش… ممكن تكون قديمة")},10000);
+  const done=()=>{got++;if(got>=3){clearTimeout(timer);setSync("متزامن ✓")}};
+  const fail=()=>{clearTimeout(timer);setSync("الاتصال بالبيانات وقف — اعمل ريفريش")};
+  let f1=false,f2=false,f3=false;
+  db.collection("leads").onSnapshot(snap=>{S.leads=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache&&!f1){f1=true;done()}render()},fail);
+  db.collection("activity").onSnapshot(snap=>{S.activity=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache&&!f2){f2=true;done()}render()},fail);
+  db.collection("works").onSnapshot(snap=>{S.works=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.collection("clients").onSnapshot(snap=>{S.clients=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  db.doc("config/main").onSnapshot(snap=>{const d=snap.exists?snap.data():null;S.cfg=d?Object.assign(structuredClone(DEFAULT_CFG),JSON.parse(JSON.stringify(d))):structuredClone(DEFAULT_CFG);if(!snap.metadata.fromCache&&!f3){f3=true;done()}render()},fail);
+}
+
+// ---------- computations ----------
+function targetsCalc(t){
+  const ceil=(a,b)=>b>0?Math.ceil(a/b):0;
+  const proposals=ceil(t.clients,t.close),meetings=ceil(proposals,t.meetProp),replies=ceil(meetings,t.replyMeet),
+        outreach=ceil(replies,t.replyRate),daily=t.days>0?Math.ceil(outreach/t.days):0;
+  return{proposals,meetings,replies,outreach,daily,mrr:t.clients*t.avg,tcv:t.clients*t.avg*t.months};
+}
+function stats(){
+  const L=S.leads, won=L.filter(l=>l.stage==="s8"), lost=L.filter(l=>l.stage==="s9"), open=L.filter(isOpen);
+  const m=monthKey(today());
+  const actM=S.activity.filter(a=>monthKey(a.date)===m);
+  const sumA=k=>actM.reduce((s,a)=>s+(Number(a[k])||0),0);
+  return{total:L.length,open:open.length,won:won.length,lost:lost.length,
+    rate:(won.length+lost.length)?won.length/(won.length+lost.length):0,
+    mrr:won.reduce((s,l)=>s+(Number(l.monthly)||0),0),
+    tcv:won.reduce((s,l)=>s+contract(l),0),
+    pipe:open.reduce((s,l)=>s+weighted(l),0),
+    overdue:L.filter(overdue).length,due:L.filter(dueToday).length,
+    wonMonth:won.filter(l=>monthKey(l.wonAt)===m).length,
+    outreachMonth:sumA("outreach"),actM,sumA};
+}
+
+// ---------- render ----------
+let renderHeld=false;
+function render(){
+  // Don't rebuild the page while someone is in the middle of typing a date: it wipes the half-typed value.
+  const ae0=document.activeElement;
+  if(ae0&&(ae0.type==="date"||(ae0.classList&&ae0.classList.contains("dmy")))&&$("#main").contains(ae0)){
+    if(!renderHeld){renderHeld=true;ae0.addEventListener("blur",()=>{renderHeld=false;setTimeout(render,0)},{once:true})}
+    return;
+  }
+  renderHeld=false;
+  const st=stats();
+  const b=$("#todayBadge");const n=st.overdue+st.due;b.hidden=!n;b.textContent=n;
+  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===S.view?"page":"false"));
+  const main=$("#main");
+  const sy=window.scrollY;
+  const v={home:vHome,dashboard:vDashboard,today:vToday,pipeline:vPipeline,analysis:vAnalysis,clients:vClients,activity:vActivity,targets:vTargets,playbook:vPlaybook,setup:vSetup}[S.view]||vDashboard;
+  const ae=document.activeElement;
+  const keepFocus=ae&&ae.id&&main.contains(ae)?ae.id:null;
+  let selS=null,selE=null;try{if(keepFocus&&typeof ae.selectionStart==="number"){selS=ae.selectionStart;selE=ae.selectionEnd}}catch(e){}
+  main.innerHTML=(S.mode==="local"?`<div class="banner">${esc(localReason)}</div>`:"")+v(st);
+  bindView();
+  if(keepFocus){const el=document.getElementById(keepFocus);if(el){el.focus({preventScroll:true});try{if(selS!==null&&el.setSelectionRange)el.setSelectionRange(selS,selE)}catch(e){}}}
+  window.scrollTo(0,sy);
+}
+let localReason="";
+
+function tile(lbl,val,cls,hint){return `<div class="tile"><div class="lbl">${esc(lbl)}</div><div class="val ${cls||""}">${esc(val)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:""}</div>`}
+function exPill(l){return l.example?` <span class="pill ex">مثال</span>`:""}
+
+function vDashboard(st){
+  const t=S.cfg.targets, calc=targetsCalc(t);
+  const maxStage=Math.max(1,...STAGES.map(s=>S.leads.filter(l=>l.stage===s.k).length));
+  const stageRows=STAGES.map(s=>{const ls=S.leads.filter(l=>l.stage===s.k);const c=ls.length;
+    return `<div class="bar-row"><span>${esc(s.n)}</span><div class="bar"><span style="width:${c/maxStage*100}%"></span></div><span class="num">${c} · ${fmtN(ls.reduce((a,l)=>a+(Number(l.monthly)||0),0))}</span></div>`}).join("");
+  const srcRows=SOURCES.map(s=>{const ls=S.leads.filter(l=>l.source===s);if(!ls.length)return"";const w=ls.filter(l=>l.stage==="s8").length;
+    return `<tr><td>${esc(s)}</td><td class="n">${ls.length}</td><td class="n">${w}</td><td class="n">${pct(w/ls.length)}</td></tr>`}).join("");
+  const lostRows=LOST.map(r=>{const c=S.leads.filter(l=>l.stage==="s9"&&l.lostReason===r).length;return c?`<tr><td>${esc(r)}</td><td class="n">${c}</td></tr>`:""}).join("");
+  const progO=calc.outreach?Math.min(1,st.outreachMonth/calc.outreach):0, progW=t.clients?Math.min(1,st.wonMonth/t.clients):0;
+  return `<div class="view-head"><div><h1>الداشبورد</h1><p class="sub">نظرة سريعة على البايبلاين والأهداف لشهر ${esc(today().slice(0,7))}</p></div></div>
+  ${S.leads.length?"":`<div class="empty" style="margin-bottom:14px">لسه مفيش عملاء محتملين. اضغط <b>＋ عميل محتمل</b> فوق وابدأ بأول واحد.</div>`}
+  <div class="grid kpis">
+    ${tile("عملاء محتملين مفتوحين",fmtN(st.open),"","من إجمالي "+fmtN(st.total))}
+    ${tile("متابعات متأخرة",fmtN(st.overdue),st.overdue?"bad":"good",st.due?("+ "+st.due+" النهارده"):"")}
+    ${tile("كسبناهم",fmtN(st.won),"good","هذا الشهر: "+st.wonMonth)}
+    ${tile("نسبة القفل",pct(st.rate),"","من اللي اتقفلوا ("+(st.won+st.lost)+")")}
+    ${tile("إيراد شهري من اللي كسبناهم",egp(st.mrr))}
+    ${tile("البايبلاين المرجّح",egp(st.pipe),"","قيمة العقود × احتمال القفل")}
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <section class="panel"><h2>هدف الشهر</h2>
+      <div class="bar-row" style="grid-template-columns:150px 1fr 92px"><span>رسايل أول تواصل</span><div class="bar"><span style="width:${progO*100}%"></span></div><span class="num">${fmtN(st.outreachMonth)} / ${fmtN(calc.outreach)}</span></div>
+      <div class="bar-row" style="grid-template-columns:150px 1fr 92px"><span>تعاقدات جديدة</span><div class="bar"><span style="width:${progW*100}%"></span></div><span class="num">${st.wonMonth} / ${t.clients}</span></div>
+      <p class="note">المطلوب يومياً: <b>${calc.daily}</b> رسالة أول تواصل · ${calc.meetings} اجتماع و${calc.proposals} عرض سعر في الشهر. عدّل الأرقام من تبويب الأهداف.</p>
+    </section>
+    <section class="panel"><h2>العملاء حسب المرحلة <span class="note">(العدد · القيمة الشهرية)</span></h2>${stageRows}</section>
+    <section class="panel"><h2>أنهي مصدر بيجيب عملاء؟</h2>
+      ${srcRows?`<div class="scroll-x"><table><thead><tr><th>المصدر</th><th class="n">العدد</th><th class="n">كسبناهم</th><th class="n">التحويل</th></tr></thead><tbody>${srcRows}</tbody></table></div>`:`<p class="note">هيظهر هنا لما تسجّل مصدر كل عميل.</p>`}
+    </section>
+    <section class="panel"><h2>أسباب الخسارة</h2>
+      ${lostRows?`<table><tbody>${lostRows}</tbody></table>`:`<p class="note">لسه مفيش عملاء خسرناهم. لما يحصل، سجّل السبب عشان نعرف نصلّح إيه.</p>`}
+    </section>
+  </div>`;
+}
+
+function taskRow(l){
+  const od=overdue(l);
+  return `<div class="task"><div class="t-main"><div><b>${esc(l.company)}</b>${exPill(l)} <span class="pill ${od?"bad":"warn"}">${od?"متأخر من "+esc(fmtDMY(l.nextDate)):"النهارده"}</span> <span class="pill">${esc(stageName(l.stage))}</span></div>
+  <div class="t-step">${esc(l.nextStep||"مفيش خطوة جاية مكتوبة")}${l.contact?" · "+esc(l.contact):""}${l.phone?" · "+esc(l.phone):""}</div></div>
+  <button class="btn sm" data-open="${esc(l.id)}" type="button">افتح</button>
+  <button class="btn sm primary" data-done="${esc(l.id)}" type="button">خلصت ← الخطوة الجاية</button></div>`;
+}
+function vToday(){
+  const od=S.leads.filter(overdue).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+  const td=S.leads.filter(dueToday);
+  const noStep=S.leads.filter(l=>isOpen(l)&&!l.nextDate);
+  return `<div class="view-head"><div><h1>متابعات النهارده</h1><p class="sub">القاعدة: أي عميل مفتوح لازم يكون له خطوة جاية وتاريخ.</p></div></div>
+  <section style="margin-bottom:18px"><h2 style="margin-bottom:8px">متأخرة (${od.length})</h2>${od.length?od.map(taskRow).join(""):`<div class="empty">مفيش متابعات متأخرة 👌</div>`}</section>
+  <section style="margin-bottom:18px"><h2 style="margin-bottom:8px">النهارده (${td.length})</h2>${td.length?td.map(taskRow).join(""):`<div class="empty">مفيش متابعات متحددة النهارده. وقتك لرسايل التواصل الجديدة.</div>`}</section>
+  ${noStep.length?`<section><h2 style="margin-bottom:8px">من غير خطوة جاية (${noStep.length})</h2>${noStep.map(l=>`<div class="task"><div class="t-main"><b>${esc(l.company)}</b>${exPill(l)} <span class="pill">${esc(stageName(l.stage))}</span></div><button class="btn sm" data-open="${esc(l.id)}" type="button">حدّد الخطوة الجاية</button></div>`).join("")}</section>`:""}`;
+}
+
+function vPipeline(){
+  const f=S.filter, q=f.q.trim().toLowerCase();
+  const owners=[...new Set(S.leads.map(l=>l.owner).filter(Boolean))];
+  const list=S.leads.filter(l=>(!q||[l.company,l.contact,l.sector,l.phone].join(" ").toLowerCase().includes(q))&&(!f.src||l.source===f.src)&&(!f.owner||l.owner===f.owner));
+  const cols=STAGES.map(s=>{const ls=list.filter(l=>l.stage===s.k).sort((a,b)=>(a.nextDate||"9").localeCompare(b.nextDate||"9"));
+    return `<div class="col" data-stage="${s.k}"><div class="col-h"><b>${esc(s.n)}</b><span>${ls.length} · ${fmtN(ls.reduce((a,l)=>a+(Number(l.monthly)||0),0))}</span></div>
+    ${ls.map(l=>`<div class="card" draggable="true" data-open="${esc(l.id)}" data-id="${esc(l.id)}"><div class="c-name">${esc(l.company)}${exPill(l)}</div>
+      ${l.weak&&l.weak.angle?`<div class="c-meta"><span>🎯 ${esc(l.weak.angle.length>70?l.weak.angle.slice(0,70)+"…":l.weak.angle)}</span></div>`:""}
+      <div class="c-meta">${l.audit&&typeof l.audit.score==="number"?`<span class="pill ${l.audit.score<40?"bad":l.audit.score<70?"warn":"good"}">تحليل ${l.audit.score}%</span>`:""}${l.monthly?`<span>${egp(l.monthly)}/شهر</span>`:""}${l.package?`<span>${esc(l.package)}</span>`:""}${l.owner?`<span>${esc(l.owner)}</span>`:""}</div>
+      ${isOpen(l)?`<div class="c-meta">${l.nextDate?`<span class="pill ${overdue(l)?"bad":dueToday(l)?"warn":""}">${esc(fmtDMY(l.nextDate))}</span>`:`<span class="pill bad">مفيش خطوة جاية</span>`}<span>${esc(l.nextStep||"")}</span></div>`:(l.stage==="s9"&&l.lostReason?`<div class="c-meta"><span>${esc(l.lostReason)}</span></div>`:"")}
+    </div>`).join("")}</div>`}).join("");
+  return `<div class="view-head"><div><h1>مراحل البيع</h1><p class="sub">اسحب الكارت لمرحلة تانية، أو افتحه وغيّر المرحلة.</p></div></div>
+  <div class="toolbar"><input type="search" id="fq" placeholder="دوّر بالاسم أو التليفون…" value="${esc(f.q)}">
+  <select id="fsrc"><option value="">كل المصادر</option>${SOURCES.map(s=>`<option ${f.src===s?"selected":""}>${esc(s)}</option>`).join("")}</select>
+  <select id="fown"><option value="">كل المسؤولين</option>${owners.map(o=>`<option ${f.owner===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
+  ${S.leads.length?"":`<div class="empty" style="margin-bottom:12px">البورد فاضي. ضيف أول عميل محتمل من زرار <b>＋ عميل محتمل</b>.</div>`}
+  <div class="board" id="board">${cols}</div>`;
+}
+
+function vActivity(st){
+  const calc=targetsCalc(S.cfg.targets);
+  const rows=[...S.activity].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60);
+  const td=S.activity.find(a=>a.date===today())||{};
+  const tot=k=>S.activity.reduce((s,a)=>s+(Number(a[k])||0),0);
+  const r=(a,b)=>b?a/b:0;
+  return `<div class="view-head"><div><h1>النشاط اليومي</h1><p class="sub">سجّل يومك في دقيقة. هدف الرسايل اليومي: <b>${calc.daily}</b>.</p></div></div>
+  <section class="panel" style="margin-bottom:14px"><h2>سجل يوم</h2>
+   <form id="actForm" class="form">
+    <div class="field"><label for="a_date">التاريخ</label>${dateInput("a_date",today())}</div>
+    ${ACT_FIELDS.map(([k,n])=>`<div class="field"><label for="a_${k}">${esc(n)}</label><input type="number" min="0" inputmode="numeric" id="a_${k}" value="${esc(td[k]??"")}"></div>`).join("")}
+    <div class="field full"><label for="a_note">ملاحظات اليوم</label><input id="a_note" value="${esc(td.note||"")}" placeholder="إيه اللي اشتغل؟ إيه اللي محتاج يتغير؟"></div>
+    <div class="field full"><button class="btn primary" type="submit">احفظ اليوم</button> <span class="note">لو اليوم متسجّل قبل كده هيتحدث.</span></div>
+   </form></section>
+  <div class="grid kpis" style="margin-bottom:14px">
+    ${tile("نسبة الرد",pct(r(tot("replies"),tot("outreach"))),"","الافتراض: "+pct(S.cfg.targets.replyRate))}
+    ${tile("رد ← اجتماع",pct(r(tot("booked"),tot("replies"))),"","الافتراض: "+pct(S.cfg.targets.replyMeet))}
+    ${tile("حضور الاجتماعات",pct(r(tot("held"),tot("booked"))))}
+    ${tile("اجتماع ← عرض سعر",pct(r(tot("proposals"),tot("held"))),"","الافتراض: "+pct(S.cfg.targets.meetProp))}
+    ${tile("عرض سعر ← تعاقد",pct(r(tot("won"),tot("proposals"))),"","الافتراض: "+pct(S.cfg.targets.close))}
+  </div>
+  <section class="panel"><h2>آخر الأيام</h2>
+   ${rows.length?`<div class="scroll-x"><table><thead><tr><th>التاريخ</th>${ACT_FIELDS.map(([,n])=>`<th class="n">${esc(n)}</th>`).join("")}<th>ملاحظات</th><th></th></tr></thead><tbody>
+   ${rows.map(a=>`<tr><td class="n">${esc(a.date)}${a.example?' <span class="pill ex">مثال</span>':""}</td>${ACT_FIELDS.map(([k])=>`<td class="n" ${k==="outreach"&&(Number(a[k])||0)<calc.daily?'style="color:var(--bad)"':""}>${fmtN(a[k])}</td>`).join("")}<td>${esc(a.note||"")}</td><td><button class="btn sm ghost" data-delact="${esc(a.id)}" type="button" aria-label="امسح">امسح</button></td></tr>`).join("")}
+   </tbody></table></div>`:`<p class="note">لسه مفيش أيام متسجلة. سجّل النهارده من الفورم اللي فوق.</p>`}
+  </section>`;
+}
+
+function vTargets(){
+  const t=S.cfg.targets,c=targetsCalc(t);
+  const inp=(k,lbl,isPct,note)=>`<div class="field"><label for="t_${k}">${esc(lbl)}</label><input type="number" step="${isPct?1:1}" min="0" id="t_${k}" data-k="${k}" data-pct="${isPct?1:0}" value="${isPct?Math.round(t[k]*100):t[k]}">${note?`<div class="note">${esc(note)}</div>`:""}</div>`;
+  return `<div class="view-head"><div><h1>الأهداف</h1><p class="sub">ابدأ من عدد العملاء اللي عايزهم، والحساب يرجع بالعكس لعدد الرسايل في اليوم.</p></div></div>
+  <section class="panel"><h2>المدخلات</h2><form id="tForm" class="form">
+   ${inp("clients","عملاء جداد مستهدفين في الشهر",0)}
+   ${inp("avg","متوسط القيمة الشهرية للعقد (ج.م)",0)}
+   ${inp("months","متوسط مدة العقد (شهور)",0)}
+   ${inp("close","نسبة القفل من عرض السعر (%)",1,"افتراض مبدئي — حدّثه من أرقامك")}
+   ${inp("meetProp","اجتماع ← عرض سعر (%)",1)}
+   ${inp("replyMeet","رد إيجابي ← اجتماع (%)",1)}
+   ${inp("replyRate","نسبة الرد على التواصل المباشر (%)",1,"الرسايل المخصصة بتجيب ردود أعلى")}
+   ${inp("days","أيام الشغل في الشهر",0)}
+   <div class="field full"><button class="btn primary" type="submit">احفظ الأهداف</button></div>
+  </form>
+  <h2 style="margin-top:18px">المطلوب</h2>
+  <div class="calc-out" id="calcOut">${calcTiles(c)}</div></section>`;
+}
+function calcTiles(c){return [
+  tile("رسايل أول تواصل / يوم",fmtN(c.daily),"good"),tile("رسايل أول تواصل / شهر",fmtN(c.outreach)),tile("ردود إيجابية / شهر",fmtN(c.replies)),
+  tile("اجتماعات / شهر",fmtN(c.meetings)),tile("عروض أسعار / شهر",fmtN(c.proposals)),tile("إيراد شهري جديد",egp(c.mrr)),tile("قيمة العقود الجديدة",egp(c.tcv))].join("")}
+
+// ---------- playbook content ----------
+const PB=[
+ {k:"outreach",n:"رسايل التواصل",items:[
+  {t:"رسالة 1 — أول تواصل (واتساب / DM)",copy:`أهلاً [الاسم]، أنا [اسمك] من [الشركة]. كنت بتفرج على صفحة [البراند] وعجبني [حاجة حقيقية محددة].
+لاحظت إن [ملاحظة محددة: مثلاً الريلز بتبدأ من غير جملة تشد أول 3 ثواني / الإعلانات شغالة بنفس التصميم من شهرين].
+عملت تحليل صغير (فيديو دقيقتين) فيه 3 حاجات لو اتعدلوا هيفرقوا في الطلبات. أبعته لحضرتك؟`},
+  {t:"متابعة 1 — بعد يومين",copy:`[الاسم]، بعتلك التحليل هنا 👇 [لينك الفيديو]. أهم نقطة فيه [النقطة رقم 1].`},
+  {t:"متابعة 2 — بعد 4 أيام",copy:`اشتغلنا مع [براند في نفس المجال] ووصلنا لـ [نتيجة بالأرقام] في [مدة]. لو حابب نتكلم 15 دقيقة نشوف ده ينفع عندكم إزاي، إيه أنسب معاد؟`},
+  {t:"متابعة 3 — الأخيرة",copy:`مش عايز أزعجك 🙏 هقفل الموضوع من عندي. لو احتجت أي حاجة في التسويق رقمي معاك.`},
+  {t:"طلب ترشيح من عميل حالي",copy:`[الاسم]، مبسوطين جداً بالنتايج اللي وصلنالها سوا في [النتيجة]. تعرف حد تاني صاحب بيزنس ممكن نساعده بنفس الطريقة؟ ولو اتعاقد معانا، [المكافأة: شهر مجاني / نسبة] ليك كشكر.`}
+ ],tip:"ابني القايمة من جوجل ماب وإنستجرام ومكتبة إعلانات ميتا (اللي بيعمل إعلانات عنده ميزانية). ابحث دقيقتين عن كل عميل قبل الرسالة. ماتبعتش رسايل جماعية من رقم واحد عشان واتساب ممكن يحظره."},
+ {k:"qualify",n:"أسئلة التأهيل",list:[
+  ["الميزانية","بتصرفوا كام تقريباً على التسويق والإعلانات في الشهر؟"],
+  ["صاحب القرار","مين غيرك هيشارك في القرار؟ (لازم يحضر الاجتماع)"],
+  ["الاحتياج","إيه أكتر حاجة مضايقاك في التسويق دلوقتي؟"],
+  ["التوقيت","عايزين تبدأوا إمتى؟"]]},
+ {k:"discovery",n:"اجتماع الاكتشاف",steps:[
+  ["البداية (2 د)","هسألك شوية أسئلة عشان أفهم وضعكم، وفي الآخر هقولك بصراحة لو نقدر نساعد ولا لأ. تمام؟"],
+  ["الوضع الحالي (10 د)","بتجيبوا عملاء منين دلوقتي؟ عندكم كام طلب في الشهر؟ متوسط الفاتورة كام؟ جربتوا وكالات قبل كده؟ إيه اللي ما نفعش؟"],
+  ["المشكلة وتمنها (10 د)","إيه اللي مش ماشي زي ما عايز؟ ده مأثر عليك إزاي؟ لو عملاءك زادوا 20%، ده يفرق معاك كام في الشهر؟ ← ده الرقم اللي هتبيع على أساسه."],
+  ["الهدف (5 د)","عايز توصل لفين بعد 3 شهور؟ وبعد 6؟"],
+  ["الحل (5–10 د)","خطة من 3 مراحل: تجهيز ← إطلاق واختبار ← توسيع، ودراسة حالة واحدة شبهه."],
+  ["القفلة (3 د)","هبعتلك عرض السعر بـ3 باقات يوم [ ]، ونتكلم يوم [ ] الساعة [ ] نراجعه سوا. ← حدد المعاد وانت لسه في الاجتماع."]]},
+ {k:"proposal",n:"عرض السعر",steps:[
+  ["1","وضعكم الحالي (بكلام العميل نفسه)"],["2","الهدف بالأرقام"],["3","الخطة: 3 مراحل + جدول زمني"],
+  ["4","هتستلم إيه كل شهر"],["5","هنقيس النجاح إزاي (KPIs)"],["6","3 باقات، وعلامة «الأنسب ليكم» على Growth"],
+  ["7","دراسة حالة + آراء عملاء"],["8","الخطوة الجاية + صلاحية العرض 7 أيام"]],
+  tip:"اعرض السعر دايماً قدام العائد: «الباقة بـ X، ولو جابت Y عميل زيادة بمتوسط Z، يبقى العائد Y×Z»."},
+ {k:"objections",n:"الرد على الاعتراضات",obj:[
+  ["«غالي»","غالي مقارنة بإيه؟ خلينا نحسبها: لو جبنا [X] عميل زيادة في الشهر، ده يساوي كام عندك؟ أو اعرض باقة أصغر، وماتخصمش من نفس الباقة."],
+  ["«هفكر»","أكيد. إيه بالظبط اللي محتاج تفكر فيه؟ السعر، ولا التوقيت، ولا إنك مش متأكد من النتيجة؟"],
+  ["«جربنا وكالة قبل كده وما نفعتش»","حصل إيه بالظبط؟ عشان كده بنتفق على أرقام واضحة من أول يوم وبنبعت تقرير كل أسبوعين."],
+  ["«عندنا حد بيعمل السوشيال»","ممتاز، ممكن نشتغل جنبه على الإعلانات بس (ده الجزء اللي بيجيب فلوس)، وهو يكمل في المحتوى."],
+  ["«ابعتلي الأسعار على الواتساب»","حاضر، بس الأسعار بتختلف حسب الهدف. 15 دقيقة مكالمة وأبعتلك عرض مظبوط. ينفع النهارده الساعة [ ] ولا بكرة؟"],
+  ["«مش وقته دلوقتي»","تمام، إمتى يكون مناسب؟ ← سجّل تاريخ المتابعة في الكارت."]]},
+ {k:"handoff",n:"بعد التعاقد",steps:[
+  ["1","العقد + أول دفعة ← نبدأ"],["2","استمارة بيانات العميل + الأكسسات خلال 48 ساعة (Business Manager، Pixel، GA4)"],
+  ["3","اجتماع بداية مع فريق التشغيل + الأرقام المستهدفة مكتوبة"],["4","مكالمة بعد 30 يوم: «إيه رأيك لحد دلوقتي؟» ← فرصة لطلب ترشيح أو باقة أكبر"]]}
+];
+function vPlaybook(){
+  const sec=PB.find(p=>p.k===S.pbSec)||PB[0];
+  let body="";
+  if(sec.items)body=sec.items.map((it,i)=>`<div class="script"><div class="script-h"><h3>${esc(it.t)}</h3><button class="btn sm" data-copy="${i}" type="button">انسخ</button></div><pre id="copy_${i}">${esc(it.copy)}</pre></div>`).join("");
+  if(sec.list)body=`<div class="script"><div class="obj">${sec.list.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("")}</div><p class="note">لو الميزانية أقل من حد الباقة الأصغر، اعرض Starter أو اعتذر بلطف.</p></div>`;
+  if(sec.steps)body=`<div class="script"><div class="obj">${sec.steps.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("")}</div></div>`;
+  if(sec.obj)body=`<div class="script"><div class="obj">${sec.obj.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join("")}</div></div>`;
+  if(sec.tip)body+=`<p class="note">${esc(sec.tip)}</p>`;
+  return `<div class="view-head"><div><h1>السكريبتات</h1><p class="sub">كل اللي بتقوله للعميل في مكان واحد. غيّر اللي بين الأقواس [ ] قبل ما تبعت.</p></div></div>
+  <div class="pb"><div class="pb-nav">${PB.map(p=>`<button type="button" data-pb="${p.k}" aria-pressed="${p.k===sec.k}">${esc(p.n)}</button>`).join("")}</div><div style="min-width:0">${body}</div></div>`;
+}
+
+function vSetup(){
+  const c=S.cfg;
+  return `<div class="view-head"><div><h1>الباقات والإعدادات</h1><p class="sub">الباقات بتظهر في قايمة الكارت، والاحتمالات بتحسب البايبلاين المرجّح.</p></div></div>
+  <form id="setupForm">
+  <section class="panel" style="margin-bottom:14px"><h2>الباقات</h2><div class="grid two">
+   ${c.packages.map((p,i)=>`<div class="form" style="border:1px solid var(--line);border-radius:10px;padding:12px">
+     <div class="field"><label for="p_name_${i}">اسم الباقة</label><input id="p_name_${i}" value="${esc(p.name)}"></div>
+     <div class="field"><label for="p_price_${i}">السعر الشهري (ج.م)</label><input type="number" min="0" id="p_price_${i}" value="${esc(p.price||"")}" placeholder="اكتب سعرك"></div>
+     <div class="field full"><label for="p_desc_${i}">بتشمل إيه</label><textarea id="p_desc_${i}">${esc(p.desc)}</textarea></div></div>`).join("")}
+  </div><p class="note">أقل مدة تعاقد مقترحة 3 شهور. خصم على الدفع المقدم بدل ما تخصم من السعر.</p></section>
+  <section class="panel" style="margin-bottom:14px"><h2>احتمال القفل لكل مرحلة (%)</h2><div class="form">
+   ${STAGES.map(s=>`<div class="field"><label for="sp_${s.k}">${esc(s.n)}</label><input type="number" min="0" max="100" id="sp_${s.k}" value="${Math.round(prob(s.k)*100)}"></div>`).join("")}
+  </div><p class="note">دي افتراضات مبدئية. بعد 3 شهور شغل حطّ نسبك الحقيقية.</p></section>
+  <button class="btn primary" type="submit">احفظ الإعدادات</button>
+  </form>
+  ${worksPanel()}
+  <section class="panel" style="margin-top:14px"><h2>البيانات</h2>
+   <p class="note">${S.mode==="db"?"البيانات محفوظة أونلاين ومتزامنة مع كل اللي بيفتح الصفحة من الفريق.":"البيانات محفوظة في المتصفح ده بس."}</p>
+   ${S.leads.some(l=>l.example)||S.activity.some(a=>a.example)?`<div id="exBox"><button class="btn danger" type="button" id="clearEx">امسح بيانات الأمثلة</button></div>`:""}
+  </section>`;
+}
+
+// ---------- home ----------
+// Arabic line on top, English line under it (the two big offset lines of the hero).
+const TW_PAIRS=[["شركاء نمو","Growth partners"],["بنكبّر البيزنس بتاعك","We grow your business"],["عملاء أكتر كل شهر","More clients, every month"]];
+const TW_PHRASES=TW_PAIRS.map(p=>p[0]+" — "+p[1]);
+// Neon headline: each phrase blurs out word by word, the next one blurs in. Words (not letters) are animated so Arabic letters stay joined.
+const TW={i:0,timer:null,busy:false};
+const neonWords=(p,mode)=>p.split(" ").map((w,k)=>`<span class="w ${mode}" style="--i:${k}">${esc(w)}</span>`).join(" ");
+const hlFill=mode=>{const a=document.getElementById("hl1"),b=document.getElementById("hl2");if(!a||!b)return false;
+  a.innerHTML=neonWords(TW_PAIRS[TW.i][0],mode);b.innerHTML=neonWords(TW_PAIRS[TW.i][1],mode);return true};
+function neonCycle(){
+  if(!document.getElementById("hl1")){clearInterval(TW.timer);TW.timer=null;return}
+  if(TW.busy||document.hidden)return;
+  TW.busy=true;
+  document.querySelectorAll(".hl .w").forEach(w=>{w.classList.remove("still","in");w.classList.add("out")});
+  setTimeout(()=>{
+    TW.i=(TW.i+1)%TW_PAIRS.length;
+    hlFill("in");
+    setTimeout(()=>{TW.busy=false},1000);
+  },650);
+}
+function startTyper(){
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!document.getElementById("hl1")||TW.timer)return;
+  TW.timer=setInterval(reduce?()=>{if(!document.getElementById("hl1")){clearInterval(TW.timer);TW.timer=null;return}
+      TW.i=(TW.i+1)%TW_PAIRS.length;hlFill("still")}:neonCycle,4200);
+}
+let assetsApi=null;
+S.wk={on:0,uploading:0};
+function workUrl(w){return w.url&&/^(\/_blob\/|https:\/\/|works\/[\w.-]+$)/.test(w.url)?w.url:(w.assetId?"/_blob/"+w.assetId:"")}
+const RING_PH=[["Cave","مكان لصورة من شغلكم"],["محتوى","يتبعت ويتحفظ"],["ريلز","تصوير ومونتاج"],["Cave","ضيف شغلك من «من أعمالنا»"],["إعلانات","ميتا وتيك توك"],["براند","هوية وتصميم"]];
+function ringSize(n){
+  const cw=Math.round(Math.max(150,Math.min(330,window.innerWidth*.25)));
+  const r=Math.round((cw/2)/Math.tan(Math.PI/n)*1.02);
+  return {cw,r};
+}
+function ringHTML(works){
+  const imgs=works.filter(w=>workUrl(w));
+  const n=Math.max(14,imgs.length);
+  const cards=[];
+  for(let k=0;k<n;k++){
+    if(imgs.length){const w=imgs[k%imgs.length];cards.push(`<div class="rcard" style="--k:${k}"><img src="${esc(workUrl(w))}" alt="" loading="lazy"></div>`)}
+    else{const [b,t]=RING_PH[k%RING_PH.length];cards.push(`<div class="rcard ph" style="--k:${k}"><div><b>${esc(b)}</b>${esc(t)}</div></div>`)}
+  }
+  const {cw,r}=ringSize(n);
+  return `<div class="stage" aria-hidden="true"><div class="wring" id="ring" style="--n:${n};--cw:${cw}px;--r:${r}px;animation-delay:-${((Date.now()/1000)%40).toFixed(2)}s">${cards.join("")}</div></div>`;
+}
+window.addEventListener("resize",()=>{const ring=document.getElementById("ring");if(!ring)return;const n=Number(ring.style.getPropertyValue("--n"))||16;const {cw,r}=ringSize(n);ring.style.setProperty("--cw",cw+"px");ring.style.setProperty("--r",r+"px")});
+function vHome(st){
+  const open=st.open, due=st.overdue+st.due, cls=S.clients.length;
+  const greet=(()=>{const h=new Date().getHours();return h<12?"صباح الخير":h<18?"يومك سعيد":"مساء الخير"})();
+  const works=[...S.works].sort((a,b)=>(a.order??0)-(b.order??0)||String(a.at||"").localeCompare(String(b.at||"")));
+  const slots=Math.max(0,4-works.length);
+  const total=works.length+slots;
+  const on=Math.min(S.wk.on,Math.max(0,total-1));
+  const tiles=[
+    {h:"#today",k:"متابعات النهارده",n:due,t:due?"عندك ناس مستنياك":"مفيش متأخرات",d:st.overdue?`${st.overdue} متأخرة · ${st.due} النهارده`:"افتح وابدأ رسايل جديدة",c:due?"hot tall":"tall"},
+    {h:"#pipeline",k:"مراحل البيع",n:open,t:"عملاء محتملين مفتوحين",d:`البايبلاين المرجّح ${egp(st.pipe)}`,c:"wide"},
+    {h:"#dashboard",k:"الداشبورد",n:pct(st.rate),t:"نسبة القفل",d:`كسبنا ${st.won} · الشهر ده ${st.wonMonth}`,c:""},
+    {h:"#analysis",k:"تحليل العملاء",n:S.leads.filter(l=>l.weak||l.audit).length,t:"عميل اتحلل",d:"نقاط الضعف وتدخله بإيه",c:""},
+    {h:"#clients",k:"عملاءنا وخطط النمو",n:cls,t:"عميل شغالين معاه",d:"خطة نمو لكل عميل بـ Claude",c:""},
+    {h:"#activity",k:"النشاط اليومي",n:fmtN(st.outreachMonth),t:"رسالة الشهر ده",d:`الهدف ${fmtN(targetsCalc(S.cfg.targets).outreach)} رسالة`,c:""},
+    {h:"#playbook",k:"السكريبتات",n:"",t:"رسايل جاهزة واعتراضات",d:"انسخ وابعت",c:"wide"},
+    {h:"#targets",k:"الأهداف",n:targetsCalc(S.cfg.targets).daily,t:"رسالة في اليوم",d:"احسب هدفك بالعكس",c:""}
+  ];
+  return `<section class="horizon home-hero">
+    <div class="eyebrow"><span class="ember">${esc(greet)}</span><span class="ember quiet">${esc(fmtDMY(today()))}</span></div>
+    <h1 class="sr">${esc(TW_PHRASES.join("، "))}</h1>
+    <div class="hero-stack">
+      <div class="hl hl1 neon" id="hl1" aria-hidden="true">${neonWords(TW_PAIRS[TW.i][0],"still")}</div>
+      ${ringHTML(works)}
+      <div class="hl hl2 neon" id="hl2" aria-hidden="true">${neonWords(TW_PAIRS[TW.i][1],"still")}</div>
+    </div>
+    <p class="lead">منصة Cave: كل عميل محتمل، وكل متابعة، وكل خطة نمو في مكان واحد. ابدأ من الكروت تحت.</p>
+    <div class="ctas"><a class="btn primary" href="#today">ابدأ يومك</a><button class="btn" type="button" id="homeAdd">＋ عميل محتمل</button></div>
+  </section>
+  <div class="bento">${tiles.map(t=>`<a class="bcard ${t.c}" href="${t.h}"><span class="go" aria-hidden="true">←</span><span class="k">${esc(t.k)}</span>${t.n!==""?`<span class="n">${esc(String(t.n))}</span>`:""}<span class="t">${esc(t.t)}</span><span class="d">${esc(t.d)}</span></a>`).join("")}</div>
+`;
+}
+function bindHome(){
+  startTyper();
+  const add=$("#homeAdd");if(add)add.onclick=()=>openLead(null);
+}
+// works management lives in the settings page; the ring on the home page shows them
+function worksPanel(){
+  const works=[...S.works].sort((a,b)=>(a.order??0)-(b.order??0));
+  const can=assetsApi&&db;
+  return `<section class="panel" style="margin-top:14px"><div class="area-h" style="margin-bottom:10px"><h2 style="margin:0">صور الأعمال في الحلقة</h2>
+    ${can?`<button class="btn primary" type="button" id="wkAdd">${S.wk.uploading?"بيرفع…":"＋ ضيف صور"}</button>`:""}</div>
+    <p class="note" style="margin-top:0">الصور دي بتلف في الحلقة ورا العنوان في الصفحة الرئيسية. ${can?"اضغط على صورة عشان تعدّلها أو تمسحها.":"افتح المنصة من حسابك عشان ترفع أو تمسح."}</p>
+    <input type="file" id="wkFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px">
+    ${works.map(w=>`<button type="button" class="wthumb" data-wedit="${esc(w.id)}" ${can?"":"disabled"} style="padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:4/5;background:#111;cursor:${can?"pointer":"default"}">${workUrl(w)?`<img src="${esc(workUrl(w))}" alt="${esc(w.title||"")}" style="width:100%;height:100%;object-fit:cover;display:block">`:""}</button>`).join("")}
+    </div>${works.length?"":`<p class="note">لسه مفيش صور.</p>`}</section>`;
+}
+function bindWorks(){
+  const file=$("#wkFile");
+  const wa=$("#wkAdd");if(wa&&file)wa.onclick=()=>file.click();
+  document.querySelectorAll("[data-wedit]").forEach(b=>b.onclick=e=>{e.stopPropagation();openWork(b.dataset.wedit)});
+  if(file)file.onchange=async()=>{
+    const fs=[...file.files];file.value="";if(!fs.length||!assetsApi||!db)return;
+    S.wk.uploading+=fs.length;render();
+    for(const f of fs){
+      try{
+        const r=await assetsApi.upload(f);
+        const title=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,60);
+        await db.collection("works").add({assetId:r.id,url:r.url,title,client:"",category:"",at:new Date().toISOString(),order:Date.now()});
+      }catch(e){toast(e&&e.code==="quota_exceeded"?"المساحة اتملت":"الصورة ما اترفعتش. جرّب صورة أصغر (PNG أو JPG)")}
+      S.wk.uploading--;
+    }
+    render();toast("الصور اترفعت وبقت في الحلقة");
+  };
+}
+function openWork(id){
+  const w=S.works.find(x=>x.id===id);if(!w)return;
+  const root=$("#modalRoot");
+  root.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wTitle" style="width:min(560px,100%)">
+   <div class="sheet-h"><h2 id="wTitle">تعديل الشغل</h2><div class="spacer"></div><button class="btn ghost" id="wClose" type="button" aria-label="اقفل">✕</button></div>
+   ${workUrl(w)?`<img src="${esc(workUrl(w))}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-bottom:12px">`:""}
+   <div class="form">
+    <div class="field full"><label for="w_title">اسم الشغل</label><input id="w_title" value="${esc(w.title||"")}" placeholder="مثلاً: حملة رمضان"></div>
+    <div class="field"><label for="w_client">العميل</label><input id="w_client" value="${esc(w.client||"")}"></div>
+    <div class="field"><label for="w_cat">النوع</label><input id="w_cat" value="${esc(w.category||"")}" placeholder="تصوير، ريلز، إعلانات…"></div>
+   </div>
+   <div class="sheet-f"><button class="btn primary" id="wSave" type="button">احفظ</button><span id="wDelWrap"><button class="btn danger" id="wDel" type="button">امسح من المعرض</button></span></div>
+  </div></div>`;
+  const close=()=>{root.innerHTML=""};
+  $("#wClose").onclick=close;$("#ov").addEventListener("mousedown",e=>{if(e.target.id==="ov")close()});
+  $("#wSave").onclick=async()=>{const data={...w,title:$("#w_title").value.trim(),client:$("#w_client").value.trim(),category:$("#w_cat").value.trim()};delete data.id;
+    close();await guard(db.collection("works").doc(id).set(data),"اتحفظ")};
+  $("#wDel").onclick=()=>{$("#wDelWrap").innerHTML=`<span class="confirm">تمسح الصورة دي من المعرض؟ <button class="btn sm danger" id="wDelYes" type="button">أيوه</button><button class="btn sm" id="wDelNo" type="button">لأ</button></span>`;
+    $("#wDelNo").onclick=()=>openWork(id);
+    $("#wDelYes").onclick=async()=>{close();await guard(db.collection("works").doc(id).delete(),"اتمسحت");
+      if(assetsApi&&w.assetId){try{await assetsApi.delete(w.assetId)}catch(e){}}}};
+}
+
+// ---------- client analysis (audit) ----------
+const AUDIT=[
+ {k:"social",n:"السوشيال ميديا",items:[
+  ["post","بينشر بانتظام (3 مرات أو أكتر في الأسبوع)","خطة محتوى ثابتة 3–5 مرات في الأسبوع"],
+  ["reels","بيعمل ريلز / فيديوهات قصيرة","ريلز أسبوعية: الفيديو القصير أكبر مصدر وصول لناس مش متابعة"],
+  ["hook","الفيديوهات بتشد في أول 3 ثواني","إعادة كتابة بداية الفيديوهات: مدة المشاهدة أهم إشارة في خوارزمية إنستجرام"],
+  ["share","فيه محتوى الناس بتبعته لبعض (مفيد / مضحك / قريب منهم)","محتوى يتبعت في الرسايل: ده أهم إشارة للوصول لناس جديدة"],
+  ["bio","البايو واضح وفيه دعوة لإجراء ولينك واتساب","بايو بعرض واضح ولينك واتساب مباشر"],
+  ["identity","هوية بصرية ثابتة ومميزة","هوية بصرية موحدة (ألوان، خطوط، قوالب)"],
+  ["engage","بيرد على الكومنتات والرسايل","الرد على الكومنتات بيرفع التفاعل والوصول"]]},
+ {k:"ads",n:"الإعلانات الممولة",items:[
+  ["running","بيعمل إعلانات (ظاهرة في مكتبة إعلانات ميتا)","إطلاق إعلانات ممولة بهدف رسايل أو مبيعات"],
+  ["creative","عنده 3 أفكار إعلانية مختلفة أو أكتر شغالة","تنويع الإعلانات بأفكار وزوايا مختلفة، مش مجرد تغيير ألوان"],
+  ["offer","الإعلان فيه عرض واضح وسبب يشتري دلوقتي","صياغة عرض قوي ودعوة واضحة للشراء"],
+  ["tracking","الـ Pixel والـ Conversions API متركبين","تركيب Pixel وConversions API عشان الإعلانات تتعلم صح"],
+  ["retarget","بيعمل إعلانات للي تفاعل ومشتراش","حملة ريتارجتنج للي زار أو تفاعل ومشتراش"]]},
+ {k:"sales",n:"البيع والرد على العملاء",items:[
+  ["speed","بيرد على الرسايل في أقل من ساعة","تسريع الرد: العميل اللي بيستنى بيبرد ويروح لمنافس"],
+  ["wa","WhatsApp Business بردود جاهزة وكتالوج","تجهيز WhatsApp Business: ردود سريعة وكتالوج وأسعار"],
+  ["prices","الأسعار / المنيو / الكتالوج واضحين","عرض أسعار أو كتالوج واضح يقلّل الأسئلة"],
+  ["followup","بيتابع مع اللي سأل ومشتراش","سكريبت متابعة للي سأل ومشتراش"]]},
+ {k:"google",n:"جوجل والسمعة",items:[
+  ["gbp","Google Business Profile مكتمل (صور، مواعيد، تصنيف)","تظبيط Google Business Profile للظهور في البحث والخرائط"],
+  ["reviews","تقييمه 4.3 أو أكتر وعنده فوق 50 ريفيو","نظام لجمع ريفيوهات من العملاء الراضيين"],
+  ["reply","بيرد على الريفيوهات","الرد على كل الريفيوهات، خصوصاً السلبية"],
+  ["site","عنده موقع أو صفحة هبوط سريعة","صفحة هبوط بسيطة للإعلانات والبحث"]]},
+ {k:"brand",n:"العرض والبراند",items:[
+  ["usp","عنده ميزة واضحة بتفرّقه عن المنافسين","تحديد الميزة الأساسية والرسالة اللي بتفرّقه"],
+  ["proof","بيعرض آراء عملاء أو فيديوهات من عملاء","محتوى إثبات: آراء عملاء وفيديوهات من عملاء حقيقيين"],
+  ["offers","عنده عروض أو باقات بتشجّع على الشراء","عروض وباقات موسمية"]]}
+];
+const AUDIT_FIELDS=[["ig","لينك إنستجرام"],["fb","لينك فيسبوك"],["tt","لينك تيك توك"],["site","الموقع"],["followers","عدد المتابعين تقريباً"],["competitors","أهم المنافسين"]];
+const AUDIT_TOTAL=AUDIT.reduce((s,a)=>s+a.items.length,0);
+function emptyAudit(){return{checks:{},fields:{},obs:"",ai:"",aiAt:"",score:null,at:""}}
+function scoreOf(a){const c=a.checks||{};const n=Object.keys(c).filter(k=>c[k]).length;return Math.round(n/AUDIT_TOTAL*100)}
+function areaScore(a,area){const c=a.checks||{};const n=area.items.filter(([k])=>c[area.k+"."+k]).length;return Math.round(n/area.items.length*100)}
+S.au={id:null,draft:null,dirty:false,images:[],aiBusy:false,aiText:"",aiErr:"",ctl:null};
+let sampleFn=null,sampleImages=0;
+function selectAudit(id){
+  const l=S.leads.find(x=>x.id===id);
+  if(S.au.ctl)S.au.ctl.abort();
+  S.au={id:id||null,draft:l?Object.assign(emptyAudit(),structuredClone(l.audit||{})):null,dirty:false,images:[],aiBusy:false,aiText:"",aiErr:"",ctl:null};
+  if(l&&S.au.draft){const f=S.au.draft.fields=S.au.draft.fields||{},ln=l.links||{};["ig","fb","tt","site"].forEach(k=>{if(!f[k]&&ln[k])f[k]=ln[k]});
+    if(!f.followers&&ln.stats)f.followers=ln.stats;
+    if(!S.au.draft.obs&&l.weak&&l.weak.points)S.au.draft.obs="نقاط ضعف من البحث:\n- "+l.weak.points.join("\n- ")}
+}
+function scoreClass(v){return v<40?"bad":v<70?"warn":"good"}
+function scoreWord(v){return v<40?"ضعيف — فرصة كبيرة نساعده":v<70?"متوسط — فيه فرص واضحة":"قوي — نركّز على التوسيع"}
+
+function vAnalysis(){
+  const leads=[...S.leads].filter(l=>l.stage!=="s9").sort((a,b)=>(a.company||"").localeCompare(b.company||"","ar"));
+  if(S.au.id&&!S.leads.find(l=>l.id===S.au.id))selectAudit(null);
+  const sel=`<select id="auLead" style="max-width:320px"><option value="">اختار عميل…</option>${leads.map(l=>`<option value="${esc(l.id)}" ${S.au.id===l.id?"selected":""}>${esc(l.company)}${l.audit&&typeof l.audit.score==="number"?" — "+l.audit.score+"%":""}</option>`).join("")}</select>`;
+  const head=`<div class="view-head"><div><h1>تحليل العملاء</h1><p class="sub">افحص صفحة العميل وإعلاناته في 10 دقايق، وطلّع منها الفرص وخطة ورسالة تواصل مخصصة.</p></div></div>
+   <div class="toolbar">${sel}<span class="note">أو افتح أي كارت واضغط «حلّل العميل».</span></div>`;
+  if(!S.au.id||!S.au.draft){
+    const done=S.leads.filter(l=>l.audit&&typeof l.audit.score==="number").sort((a,b)=>a.audit.score-b.audit.score);
+    return head+(done.length?`<section class="panel"><h2>العملاء اللي اتحللوا</h2><div class="scroll-x"><table><thead><tr><th>العميل</th><th>المرحلة</th><th class="n">الدرجة</th><th>أضعف محور</th><th>آخر تحليل</th><th></th></tr></thead><tbody>
+      ${done.map(l=>{const w=AUDIT.map(ar=>({n:ar.n,v:areaScore(l.audit,ar)})).sort((a,b)=>a.v-b.v)[0];
+      return `<tr><td>${esc(l.company)}${exPill(l)}</td><td>${esc(stageName(l.stage))}</td><td class="n"><span class="pill ${scoreClass(l.audit.score)}">${l.audit.score}%</span></td><td>${esc(w.n)} (${w.v}%)</td><td class="n">${esc(l.audit.at||"")}</td><td><button class="btn sm" data-au="${esc(l.id)}" type="button">افتح</button></td></tr>`}).join("")}
+      </tbody></table></div><p class="note">مترتبين من الأضعف للأقوى: الأضعف غالباً محتاجنا أكتر.</p></section>`
+      :`<div class="empty">اختار عميل من القايمة فوق وابدأ تحليله. كل نقطة مش متحققة هتتحول لفرصة تبيعها له.</div>`);
+  }
+  const l=S.leads.find(x=>x.id===S.au.id), a=S.au.draft, sc=scoreOf(a);
+  const opps=[];AUDIT.forEach(ar=>ar.items.forEach(([k,,fix])=>{if(!a.checks[ar.k+"."+k])opps.push({area:ar.n,fix})}));
+  const aiShown=S.au.aiBusy?(S.au.aiText||"بيفكر… (ممكن ياخد دقيقة)"):(S.au.aiText||a.ai||"");
+  return head+`
+  <div class="an-top">
+   <div class="areas" style="min-width:0">
+    <section class="area"><div class="area-h"><h2>${esc(l.company)}${exPill(l)}</h2><span class="note">${esc(l.sector||"")}${l.contact?" · "+esc(l.contact):""}</span></div>
+     <div class="form">${AUDIT_FIELDS.map(([k,n])=>`<div class="field"><label for="af_${k}">${esc(n)}</label><input id="af_${k}" data-af="${k}" value="${esc(a.fields[k]||"")}" ${k==="followers"?'inputmode="numeric"':""}></div>`).join("")}</div></section>
+    ${AUDIT.map(ar=>{const v=areaScore(a,ar);return `<section class="area"><div class="area-h"><h3>${esc(ar.n)}</h3><span class="pill ${scoreClass(v)}">${v}%</span></div>
+      ${ar.items.map(([k,t])=>{const id="ac_"+ar.k+"_"+k;return `<label class="chk" for="${id}"><input type="checkbox" id="${id}" data-ac="${ar.k}.${k}" ${a.checks[ar.k+"."+k]?"checked":""}><span>${esc(t)}</span></label>`}).join("")}</section>`}).join("")}
+    <section class="area"><h3 style="margin-bottom:8px">ملاحظاتك</h3>
+     <textarea id="auObs" rows="4" placeholder="أي حاجة لاحظتها: نوع المحتوى، جودة التصوير، الأسعار، تعليقات العملاء…">${esc(a.obs||"")}</textarea></section>
+    <section class="area"><div class="area-h"><h3>الفرص (${opps.length})</h3><span class="note">كل نقطة مش متحققة = خدمة تبيعها</span></div>
+     ${opps.length?`<ol class="opps">${opps.map(o=>`<li><b>${esc(o.area)}:</b> ${esc(o.fix)}</li>`).join("")}</ol>`:`<p class="note">العميل ده مغطّي كل النقاط. ركّز معاه على التوسيع وقنوات جديدة.</p>`}</section>
+    <section class="area" id="aiSec"><div class="area-h"><h3>تحليل Claude</h3>${a.aiAt&&!S.au.aiBusy?`<span class="note">آخر تحليل ${esc(a.aiAt)}</span>`:""}</div>
+     ${sampleFn?`<p class="note">بيكتب تشخيص، وأهم 3 فرص، وخطة 90 يوم، والباقة المناسبة، ورسالة تواصل مخصصة، وأسئلة لاجتماع الاكتشاف. بيعتمد على اللي إنت كاتبه هنا بس، لأنه مش بيقدر يفتح اللينكات.</p>
+     ${sampleImages?`<div class="field"><label for="auImg">سكرين شوت من صفحة العميل أو إعلاناته (اختياري، لحد ${sampleImages})</label><input type="file" id="auImg" accept="image/png,image/jpeg,image/webp" multiple></div>${S.au.images.length?`<div class="thumbs">${S.au.images.map((f,i)=>`<img alt="صورة ${i+1}" data-thumb="${i}">`).join("")}</div>`:""}`:""}
+     <div class="sheet-f" style="margin-top:8px"><button class="btn primary" id="aiGo" type="button" ${S.au.aiBusy?"disabled":""}>${a.ai?"اعمل تحليل جديد":"حلّل بـ Claude"}</button>${S.au.aiBusy?`<button class="btn" id="aiStop" type="button">وقّف</button>`:""}${aiShown&&!S.au.aiBusy?`<button class="btn" id="aiCopy" type="button">انسخ</button>`:""}</div>`
+     :`<p class="note">التحليل بالذكاء الاصطناعي مش متاح هنا. افتح الأبلكيشن من حسابك على Claude عشان تستخدمه.</p>`}
+     ${S.au.aiErr?`<p class="note" style="color:var(--bad)">${esc(S.au.aiErr)}</p>`:""}
+     ${aiShown?`<div class="ai-out" id="aiOut" style="margin-top:10px">${esc(aiShown)}</div>`:""}
+    </section>
+   </div>
+   <aside class="score-card">
+    <div class="panel" style="text-align:center"><div class="ring" style="--v:${sc};--ring-c:var(--${scoreClass(sc)})"><div>${sc}%</div></div>
+     <p style="margin:10px 0 0;font-weight:600">${esc(scoreWord(sc))}</p>
+     <div style="display:grid;gap:6px;margin-top:12px;text-align:right">${AUDIT.map(ar=>{const v=areaScore(a,ar);return `<div class="mini"><span>${esc(ar.n)}</span><span class="num">${v}%</span></div><div class="bar" style="height:6px"><span style="width:${v}%;background:var(--${scoreClass(v)})"></span></div>`}).join("")}</div>
+    </div>
+    <div class="panel" style="display:grid;gap:8px">
+     <button class="btn primary" id="auSave" type="button">احفظ التحليل</button>
+     ${S.au.dirty?`<span class="dirty">فيه تعديلات مش محفوظة</span>`:(l.audit&&l.audit.at?`<span class="note">محفوظ ${esc(l.audit.at)}</span>`:"")}
+     <button class="btn" data-open="${esc(l.id)}" type="button">افتح كارت العميل</button>
+     <button class="btn ghost" id="auBack" type="button">كل التحليلات</button>
+    </div>
+   </aside>
+  </div>`;
+}
+
+function buildPrompt(l,a){
+  const lines=[];
+  AUDIT.forEach(ar=>{lines.push("## "+ar.n+" ("+areaScore(a,ar)+"%)");ar.items.forEach(([k,t])=>lines.push((a.checks[ar.k+"."+k]?"[متحقق] ":"[ناقص] ")+t))});
+  const pk=S.cfg.packages.map(p=>"- "+p.name+(p.price?" ("+p.price+" ج.م/شهر)":"")+": "+p.desc).join("\n");
+  const f=a.fields||{};
+  return `إنت مستشار تسويق خبير في السوق المصري، بتشتغل في وكالة تسويق. حلّل البيزنس ده عشان فريق السيلز يستخدم التحليل في التواصل والبيع.
+
+بيانات العميل:
+- الاسم: ${l.company||""}
+- المجال: ${l.sector||"غير محدد"}
+- صاحب القرار: ${l.contact||"غير محدد"}
+- إنستجرام: ${f.ig||"-"} | فيسبوك: ${f.fb||"-"} | تيك توك: ${f.tt||"-"} | الموقع: ${f.site||"-"}
+- المتابعين تقريباً: ${f.followers||"-"}
+- المنافسين: ${f.competitors||"-"}
+- الدرجة الكلية: ${scoreOf(a)}%
+
+نتيجة الفحص:
+${lines.join("\n")}
+
+ملاحظات فريقنا:
+${a.obs||"-"}
+${l.notes?"\nملاحظات من كارت العميل:\n"+l.notes:""}
+
+باقاتنا:
+${pk}
+${S.au.images.length?"\nمرفق سكرين شوت من صفحة العميل أو إعلاناته: استخدمه في التحليل.":""}
+
+اكتب بالعامية المصرية المهنية، نص عادي من غير جداول ومن غير رموز Markdown زي ** أو #. استخدم العناوين دي بالترتيب، وتحت كل عنوان نقط قصيرة تبدأ بـ "- ":
+1) التشخيص السريع (3 نقط بالكتير)
+2) أهم 3 فرص بالترتيب، وليه كل فرصة هتفرق في المبيعات
+3) خطة 90 يوم (الشهر الأول، التاني، التالت)
+4) الباقة المناسبة من باقاتنا وليه
+5) رسالة تواصل أولى مخصصة على الواتساب (أقل من 80 كلمة، فيها ملاحظة محددة من التحليل، ومن غير وعود بأرقام)
+6) 5 أسئلة لاجتماع الاكتشاف
+
+مهم: اعتمد على البيانات اللي فوق بس. ماتخترعش أرقام أو حقائق عن العميل، ولو حاجة ناقصة قول إنها محتاجة تتأكد.`;
+}
+async function runAI(){
+  const l=S.leads.find(x=>x.id===S.au.id);if(!l||!sampleFn)return;
+  const a=S.au.draft;const ctl=new AbortController();
+  Object.assign(S.au,{aiBusy:true,aiText:"",aiErr:"",ctl});render();
+  const opts={signal:ctl.signal,cache:false,onText:({text})=>{S.au.aiText=text;const o=$("#aiOut");if(o)o.textContent=text}};
+  if(S.au.images.length&&sampleImages)opts.images=S.au.images.slice(0,sampleImages);
+  try{
+    const r=await sampleFn(buildPrompt(l,a),opts);
+    a.ai=r.text+(r.truncated?"\n\n(التحليل اتقطع قبل ما يخلص — جرّب تاني)":"");a.aiAt=today();S.au.dirty=true;S.au.aiText="";
+    Object.assign(S.au,{aiBusy:false,ctl:null});await saveAudit(true);
+  }catch(e){
+    const c=e&&e.code;
+    const msg={cancelled:"",not_granted:"مسمحتش للأبلكيشن يستخدم Claude. تقدر تسمح من قايمة الصلاحيات في الصفحة.",sampling_disabled:"Claude مش متاح للحساب ده.",
+      rate_limited:"طلبات كتير ورا بعض أو وصلت لحد الاستخدام. جرّب كمان شوية.",session_expired:"لازم تسجّل دخول تاني.",refused:"Claude ما قدرش يحلّل البيانات دي. عدّل الملاحظات وجرّب تاني.",
+      image_rejected:"الصورة مش مقبولة. جرّب صورة PNG أو JPG أصغر."}[c];
+    S.au.aiErr=msg===undefined?"حصلت مشكلة في الاتصال. جرّب تاني.":msg;
+    if(c==="refused")S.au.aiText="";else if(e&&e.text)S.au.aiText=e.text;
+    if(c==="not_granted"||c==="sampling_disabled")sampleFn=null;
+    Object.assign(S.au,{aiBusy:false,ctl:null});render();
+  }
+}
+async function saveAudit(quiet){
+  const l=S.leads.find(x=>x.id===S.au.id);if(!l)return;
+  const a=S.au.draft;a.score=scoreOf(a);a.at=today();
+  const n=structuredClone(l);n.audit=structuredClone(a);n.updatedAt=today();
+  n.log=Array.isArray(n.log)?n.log:[];
+  if(!l.audit)n.log.push({t:today(),text:"اتعمل تحليل للعميل: "+a.score+"%"});
+  S.au.dirty=false;
+  await guard(store.saveLead(n),quiet?"التحليل اتحفظ":"التحليل اتحفظ");
+  render();
+}
+function bindAnalysis(){
+  const main=$("#main");
+  const ls=$("#auLead");if(ls)ls.onchange=e=>{if(S.au.dirty&&S.au.id){toast("احفظ التحليل الأول أو هيتلغي")}selectAudit(e.target.value);render()};
+  main.querySelectorAll("[data-au]").forEach(b=>b.onclick=()=>{selectAudit(b.dataset.au);render()});
+  if(!S.au.draft)return;
+  const a=S.au.draft;
+  const mark=()=>{if(!S.au.dirty){S.au.dirty=true}};
+  main.querySelectorAll("[data-ac]").forEach(c=>c.onchange=()=>{a.checks[c.dataset.ac]=c.checked;mark();render()});
+  main.querySelectorAll("[data-af]").forEach(i=>i.oninput=()=>{a.fields[i.dataset.af]=i.value;if(!S.au.dirty){S.au.dirty=true;render()}});
+  $("#auObs").oninput=e=>{a.obs=e.target.value;if(!S.au.dirty){S.au.dirty=true;render()}};
+  $("#auSave").onclick=()=>saveAudit(false);
+  $("#auBack").onclick=()=>{if(S.au.dirty){toast("احفظ التحليل الأول");return}selectAudit(null);render()};
+  const g=$("#aiGo");if(g)g.onclick=runAI;
+  const st=$("#aiStop");if(st)st.onclick=()=>{if(S.au.ctl)S.au.ctl.abort()};
+  const cp=$("#aiCopy");if(cp)cp.onclick=()=>{const o=$("#aiOut");if(!o)return;
+    const sel=()=>{const r=document.createRange();r.selectNodeContents(o);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("النص متحدد — انسخه بـ Ctrl+C")};
+    try{navigator.clipboard.writeText(o.textContent).then(()=>toast("اتنسخ"),sel)}catch(e){sel()}};
+  const im=$("#auImg");if(im)im.onchange=e=>{S.au.images=[...e.target.files].slice(0,sampleImages);render()};
+  main.querySelectorAll("[data-thumb]").forEach(img=>{const f=S.au.images[Number(img.dataset.thumb)];if(f){const u=URL.createObjectURL(f);img.src=u;img.onload=()=>URL.revokeObjectURL(u)}});
+}
+
+// ---------- current clients & growth plans ----------
+const CL_GROUPS=[
+ {n:"بيانات أساسية",f:[["name","اسم البراند *"],["sector","المجال"],["contact","المسؤول عندهم"],["package","الباقة"],["start","بداية الشغل معانا","date"],["city","المدينة / المنطقة"]]},
+ {n:"الصفحات",f:[["ig","إنستجرام"],["fb","فيسبوك"],["tt","تيك توك"],["site","الموقع / المنيو / المتجر"],["gmaps","صفحة جوجل ماب"]]},
+ {n:"الأرقام الحالية (شهرياً)",f:[["followers","المتابعين (كل المنصات)","number"],["reach","الوصول الشهري","number"],["engagement","نسبة التفاعل %","number"],["leads","رسايل / ليدز في الشهر","number"],["sales","مبيعات أو حجوزات في الشهر","number"],["ticket","متوسط الفاتورة (ج.م)","number"],["adBudget","ميزانية الإعلانات في الشهر (ج.م)","number"],["reviews","تقييم جوجل وعدد الريفيوهات"]]},
+ {n:"الاستراتيجية",f:[["goal","هدف العميل (بالأرقام لو ممكن)","area"],["audience","الجمهور المستهدف","area"],["offer","المنتجات / الخدمات الأساسية وأقوى ميزة","area"],["competitors","المنافسين","area"],["done","اللي اتعمل لحد دلوقتي، وإيه اللي نجح وإيه لأ","area"],["problems","المشاكل والملاحظات","area"]]}
+];
+const ALGO_NOTES=`قواعد المنصات في 2026 (اعتمد عليها في الخطة):
+- إنستجرام: أهم إشارات الترتيب مدة المشاهدة، وعدد اللي بعتوا البوست في الرسايل نسبةً للوصول (أهم حاجة للوصول لناس مش متابعة)، واللايكات نسبةً للوصول (أهم مع المتابعين). المحتوى الأصلي بيتفضّل على المعاد نشره.
+- فيسبوك: جزء كبير من الفيد توصيات من صفحات الناس مش متابعاها، والترتيب بتوقّع الاهتمام والتفاعل. الريلز عليها وصول عالي لغير المتابعين.
+- إعلانات ميتا (Andromeda وAdvantage+): تنوّع الإعلانات بأفكار وزوايا وأشكال مختلفة أهم من الاستهداف الدقيق. هيكل بسيط واستهداف واسع، وPixel وConversions API لازم يكونوا شغالين.
+- تيك توك: مدة المشاهدة والإكمال والإعادة والمشاركة أهم إشارات. البحث جوه تيك توك بقى قناة اكتشاف، فالكلمات المفتاحية لازم تتقال وتتكتب في الكابشن والنص على الشاشة.
+- جوجل: إجابات الذكاء الاصطناعي بتقلّل الضغطات على الأسئلة العامة. للبيزنس المحلي، Google Business Profile والريفيوهات والرد عليها أهم حاجة.
+- السوق المصري: فيسبوك الأكبر، والواتساب هو قناة البيع الفعلية، وسرعة الرد على الرسايل بتفرق جداً في التحويل.`;
+S.cl={id:null,draft:null,dirty:false,images:[],aiBusy:false,aiText:"",aiErr:"",ctl:null,planIdx:0,confirmDel:false};
+function selectClient(id,draft){
+  if(S.cl.ctl)S.cl.ctl.abort();
+  const c=id?S.clients.find(x=>x.id===id):null;
+  S.cl={id:id||null,draft:draft||(c?structuredClone(c):null),dirty:!!draft,images:[],aiBusy:false,aiText:"",aiErr:"",ctl:null,planIdx:0,confirmDel:false};
+}
+function clientFromLead(l){
+  const a=(l.audit&&l.audit.fields)||{};
+  return{id:"c"+Date.now().toString(36),name:l.company||"",sector:l.sector||"",contact:l.contact||"",package:l.package||"",start:l.wonAt||today(),
+    ig:a.ig||"",fb:a.fb||"",tt:a.tt||"",site:a.site||"",followers:a.followers||"",competitors:a.competitors||"",problems:[l.notes,a.obs].filter(Boolean).join("\n"),
+    fromLead:l.id,plans:[]};
+}
+function vClients(){
+  const head=`<div class="view-head"><div><h1>عملاءنا وخطط النمو</h1><p class="sub">حط بيانات كل عميل شغال معاك وصفحاته وأرقامه، وClaude يكتبلك خطة تكبير كاملة. حدّث الأرقام كل شهر واعمل خطة جديدة.</p></div></div>`;
+  if(!S.cl.draft){
+    const wonNot=S.leads.filter(l=>l.stage==="s8"&&!S.clients.some(c=>c.fromLead===l.id));
+    const list=[...S.clients].sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));
+    return head+`<div class="toolbar"><button class="btn primary" id="clNew" type="button">＋ عميل جديد</button>
+      ${wonNot.length?`<select id="clImport" style="max-width:320px"><option value="">انقل عميل كسبناه من البايبلاين…</option>${wonNot.map(l=>`<option value="${esc(l.id)}">${esc(l.company)}</option>`).join("")}</select>`:""}</div>
+      ${list.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${list.map(c=>{const p=(c.plans||[])[0];
+        return `<div class="card" data-cl="${esc(c.id)}" style="margin:0"><div class="c-name">${esc(c.name)}${c.example?' <span class="pill ex">مثال</span>':""}</div>
+        <div class="c-meta"><span>${esc(c.sector||"")}</span>${c.package?`<span>${esc(c.package)}</span>`:""}${c.followers?`<span>${fmtN(c.followers)} متابع</span>`:""}</div>
+        <div class="c-meta">${p?`<span class="pill good">خطة ${esc(p.at)}</span>`:`<span class="pill warn">لسه مفيش خطة</span>`}</div></div>`}).join("")}</div>`
+      :`<div class="empty">لسه مفيش عملاء هنا. اضغط <b>＋ عميل جديد</b>، أو انقل عميل من البايبلاين بعد ما تكسبه.</div>`}`;
+  }
+  const c=S.cl.draft, plans=c.plans||[];
+  const field=([k,n,t])=>{const id="cf_"+k;const v=c[k]??"";
+    if(t==="area")return `<div class="field full"><label for="${id}">${esc(n)}</label><textarea id="${id}" data-cf="${k}" rows="3">${esc(v)}</textarea></div>`;
+    if(t==="date")return `<div class="field"><label for="${id}">${esc(n)}</label>${dateInput(id,v,`data-cf="${k}"`)}</div>`;
+    return `<div class="field"><label for="${id}">${esc(n)}</label><input id="${id}" data-cf="${k}" ${t==="number"?'type="number" min="0" step="any"':""} value="${esc(v)}"></div>`};
+  const pi=Math.min(S.cl.planIdx,Math.max(0,plans.length-1));
+  const shown=S.cl.aiBusy?(S.cl.aiText||"بيكتب الخطة… (ممكن ياخد دقيقة أو اتنين)"):(S.cl.aiText||(plans[pi]&&plans[pi].text)||"");
+  return head+`<div class="an-top">
+   <div class="areas" style="min-width:0">
+    ${CL_GROUPS.map(g=>`<section class="area"><h3 style="margin-bottom:10px">${esc(g.n)}</h3><div class="form">${g.f.map(field).join("")}</div></section>`).join("")}
+    <section class="area"><div class="area-h"><h3>خطة النمو</h3>${plans.length>1&&!S.cl.aiBusy?`<select id="clPlanSel" style="width:auto">${plans.map((p,i)=>`<option value="${i}" ${i===pi?"selected":""}>خطة ${esc(p.at)}</option>`).join("")}</select>`:""}</div>
+     ${sampleFn?`<p class="note">Claude بيكتب: قراءة الوضع، والأهداف لـ 90 يوم، وخطة المحتوى مع 10 أفكار، وخطة الإعلانات وتوزيع الميزانية، وجوجل والريفيوهات، والبيع على الواتساب، وخطة أسبوع بأسبوع، والأرقام اللي هنتابعها. ${plans.length?"لو فيه خطة قبل كده، الخطة الجديدة بتقارن بالأرقام وتعدّل عليها.":""} هو مش بيقدر يفتح اللينكات، فكل ما تكتب تفاصيل أكتر أو ترفع سكرين شوت، الخطة هتطلع أدق.</p>
+     ${sampleImages?`<div class="field"><label for="clImg">سكرين شوت من صفحات العميل أو إحصائياته أو إعلاناته (اختياري، لحد ${sampleImages})</label><input type="file" id="clImg" accept="image/png,image/jpeg,image/webp" multiple></div>${S.cl.images.length?`<div class="thumbs">${S.cl.images.map((f,i)=>`<img alt="صورة ${i+1}" data-clthumb="${i}">`).join("")}</div>`:""}`:""}
+     <div class="sheet-f" style="margin-top:8px"><button class="btn primary" id="clGo" type="button" ${S.cl.aiBusy?"disabled":""}>${plans.length?"اعمل خطة جديدة بالأرقام الحالية":"اعمل خطة النمو"}</button>${S.cl.aiBusy?`<button class="btn" id="clStop" type="button">وقّف</button>`:""}${shown&&!S.cl.aiBusy?`<button class="btn" id="clCopy" type="button">انسخ الخطة</button>`:""}</div>`
+     :`<p class="note">خطط النمو بالذكاء الاصطناعي مش متاحة هنا. افتح الأبلكيشن من حسابك على Claude عشان تستخدمها. البيانات اللي هتكتبها هتتحفظ عادي.</p>`}
+     ${S.cl.aiErr?`<p class="note" style="color:var(--bad)">${esc(S.cl.aiErr)}</p>`:""}
+     ${shown?`<div class="ai-out" id="clOut" style="margin-top:10px">${esc(shown)}</div>`:""}
+    </section>
+   </div>
+   <aside class="score-card">
+    <div class="panel" style="display:grid;gap:8px">
+     <h2 style="margin:0">${esc(c.name||"عميل جديد")}</h2>
+     ${c.leads&&c.sales?`<div class="mini"><span>تحويل الرسايل لمبيعات</span><span class="num">${pct(Number(c.sales)/Number(c.leads))}</span></div>`:""}
+     ${c.adBudget&&c.leads?`<div class="mini"><span>تكلفة الرسالة</span><span class="num">${fmtN(Number(c.adBudget)/Number(c.leads))}</span></div>`:""}
+     ${c.sales&&c.ticket?`<div class="mini"><span>إيراد تقريبي في الشهر</span><span class="num">${fmtN(Number(c.sales)*Number(c.ticket))}</span></div>`:""}
+     ${c.adBudget&&c.sales&&c.ticket?`<div class="mini"><span>العائد على الإعلانات</span><span class="num">${(Number(c.sales)*Number(c.ticket)/Number(c.adBudget)).toFixed(1)}x</span></div>`:""}
+     <button class="btn primary" id="clSave" type="button">احفظ بيانات العميل</button>
+     <span class="dirty" id="clDirty" ${S.cl.dirty?"":"hidden"}>فيه تعديلات مش محفوظة</span>
+     <button class="btn ghost" id="clBack" type="button">كل العملاء</button>
+     ${S.cl.id?(S.cl.confirmDel?`<span class="confirm">تمسح العميل ده وكل خططه؟ <button class="btn sm danger" id="clDelYes" type="button">أيوه</button><button class="btn sm" id="clDelNo" type="button">لأ</button></span>`:`<button class="btn danger" id="clDel" type="button">امسح العميل</button>`):""}
+    </div>
+   </aside></div>`;
+}
+function buildPlanPrompt(c){
+  const g=k=>(c[k]===undefined||c[k]==="")?"-":String(c[k]);
+  const prev=(c.plans||[])[0];
+  return `إنت مدير استراتيجية في وكالة تسويق مصرية ناجحة. عندك عميل شغالين معاه، والمطلوب خطة عملية لتكبير البيزنس بتاعه على السوشيال والإعلانات وجوجل، والهدف إن المبيعات تزيد مش اللايكات بس.
+
+بيانات العميل:
+- البراند: ${g("name")} | المجال: ${g("sector")} | المدينة: ${g("city")} | الباقة معانا: ${g("package")} | بداية الشغل: ${g("start")}
+- إنستجرام: ${g("ig")} | فيسبوك: ${g("fb")} | تيك توك: ${g("tt")} | الموقع: ${g("site")} | جوجل ماب: ${g("gmaps")}
+
+الأرقام الحالية في الشهر:
+- المتابعين: ${g("followers")} | الوصول: ${g("reach")} | التفاعل: ${g("engagement")}%
+- الرسايل/الليدز: ${g("leads")} | المبيعات/الحجوزات: ${g("sales")} | متوسط الفاتورة: ${g("ticket")} ج.م
+- ميزانية الإعلانات: ${g("adBudget")} ج.م | تقييم جوجل: ${g("reviews")}
+
+الهدف: ${g("goal")}
+الجمهور: ${g("audience")}
+المنتجات وأقوى ميزة: ${g("offer")}
+المنافسين: ${g("competitors")}
+اللي اتعمل لحد دلوقتي: ${g("done")}
+المشاكل والملاحظات: ${g("problems")}
+${S.cl.images.length?"\nمرفق سكرين شوت من صفحات العميل أو إحصائياته: اقرا منها الأرقام والملاحظات واستخدمها.\n":""}
+${prev?`\nالخطة اللي فاتت (${prev.at})، قارن الأرقام الحالية بيها وقول إيه اللي نجح وإيه اللي يتغير:\n${String(prev.text).slice(0,3500)}\n`:""}
+${ALGO_NOTES}
+
+اكتب الخطة بالعامية المصرية المهنية، نص عادي من غير جداول ومن غير رموز Markdown زي ** أو #. استخدم العناوين دي بالترتيب، وتحت كل عنوان نقط قصيرة تبدأ بـ "- ":
+1) قراءة الوضع الحالي (أهم 3 نقاط قوة و3 نقاط ضعف، ولو فيه أرقام احسب منها التحويل وتكلفة العميل)
+2) أهداف 90 يوم بالأرقام (مبنية على الأرقام الحالية، وواقعية)
+3) خطة المحتوى: المحاور، والأشكال (ريلز / كاروسيل / ستوري)، وعدد البوستات في الأسبوع لكل منصة، و10 أفكار محتوى محددة لكل فكرة جملة البداية (Hook)
+4) خطة الإعلانات: أهداف الحملات، وتوزيع الميزانية بالأرقام، وعدد الأفكار الإعلانية وزواياها، والريتارجتنج
+5) جوجل والسمعة: Google Business Profile، والريفيوهات، والبحث
+6) البيع على الواتساب: الرد، والمتابعة، والعروض
+7) الخطة أسبوع بأسبوع (الشهر الأول بالتفصيل، والتاني والتالت باختصار)
+8) الأرقام اللي هنتابعها كل أسبوع وكل شهر، والرقم المستهدف لكل واحد
+9) المخاطر وإيه اللي محتاجينه من العميل
+
+مهم: اعتمد على البيانات اللي فوق بس. ماتخترعش أرقام عن العميل، ولو معلومة ناقصة قول إنها محتاجة تتجاب وكمّل بافتراض واضح.`;
+}
+async function runPlan(){
+  const c=S.cl.draft;if(!c||!sampleFn)return;
+  if(!c.name){toast("اكتب اسم البراند الأول");return}
+  const ctl=new AbortController();
+  Object.assign(S.cl,{aiBusy:true,aiText:"",aiErr:"",ctl});render();
+  const opts={signal:ctl.signal,cache:false,onText:({text})=>{S.cl.aiText=text;const o=$("#clOut");if(o)o.textContent=text}};
+  if(S.cl.images.length&&sampleImages)opts.images=S.cl.images.slice(0,sampleImages);
+  try{
+    const r=await sampleFn(buildPlanPrompt(c),opts);
+    c.plans=[{at:today(),text:r.text+(r.truncated?"\n\n(الخطة اتقطعت قبل ما تخلص — جرّب تاني)":""),
+      snap:{followers:c.followers||"",reach:c.reach||"",leads:c.leads||"",sales:c.sales||"",adBudget:c.adBudget||""}}].concat(c.plans||[]).slice(0,6);
+    Object.assign(S.cl,{aiBusy:false,ctl:null,aiText:"",planIdx:0});
+    await saveClient();
+  }catch(e){
+    const code=e&&e.code;
+    const msg={cancelled:"",not_granted:"مسمحتش للأبلكيشن يستخدم Claude. تقدر تسمح من قايمة الصلاحيات في الصفحة.",sampling_disabled:"Claude مش متاح للحساب ده.",
+      rate_limited:"طلبات كتير ورا بعض أو وصلت لحد الاستخدام. جرّب كمان شوية.",session_expired:"لازم تسجّل دخول تاني.",refused:"Claude ما قدرش يكتب خطة بالبيانات دي. عدّلها وجرّب تاني.",
+      image_rejected:"الصورة مش مقبولة. جرّب صورة PNG أو JPG أصغر.",prompt_too_large:"البيانات كتير أوي. اختصر الملاحظات وجرّب تاني."}[code];
+    S.cl.aiErr=msg===undefined?"حصلت مشكلة في الاتصال. جرّب تاني.":msg;
+    if(code==="refused")S.cl.aiText="";else if(e&&e.text)S.cl.aiText=e.text;
+    if(code==="not_granted"||code==="sampling_disabled")sampleFn=null;
+    Object.assign(S.cl,{aiBusy:false,ctl:null});render();
+  }
+}
+async function saveClient(){
+  const c=S.cl.draft;if(!c)return;
+  if(!String(c.name||"").trim()){toast("اكتب اسم البراند");$("#cf_name")&&$("#cf_name").focus();return}
+  c.updatedAt=today();
+  S.cl.id=c.id;S.cl.dirty=false;
+  await guard(store.saveClient(structuredClone(c)),"اتحفظ");
+  render();
+}
+function bindClients(){
+  const main=$("#main");
+  const nw=$("#clNew");if(nw)nw.onclick=()=>{selectClient(null,{id:"c"+Date.now().toString(36),name:"",plans:[],start:today()});S.cl.id=null;render();setTimeout(()=>{const f=$("#cf_name");f&&f.focus()},0)};
+  const im=$("#clImport");if(im)im.onchange=e=>{const l=S.leads.find(x=>x.id===e.target.value);if(!l)return;selectClient(null,clientFromLead(l));render()};
+  main.querySelectorAll("[data-cl]").forEach(el=>el.onclick=()=>{selectClient(el.dataset.cl);render()});
+  if(!S.cl.draft)return;
+  const c=S.cl.draft;
+  const markCl=i=>{if(i.classList.contains("dmy")){const v=parseDMY(i.value);if(v===null)return;c[i.dataset.cf]=v}else c[i.dataset.cf]=i.value;S.cl.dirty=true;const d=$("#clDirty");if(d)d.hidden=false};
+  main.querySelectorAll("[data-cf]").forEach(i=>{i.oninput=()=>markCl(i);i.onchange=()=>markCl(i)});
+  $("#clSave").onclick=saveClient;
+  $("#clBack").onclick=()=>{if(S.cl.dirty){toast("احفظ البيانات الأول");return}selectClient(null);render()};
+  const d=$("#clDel");if(d)d.onclick=()=>{S.cl.confirmDel=true;render()};
+  const dy=$("#clDelYes");if(dy)dy.onclick=async()=>{const id=S.cl.id;selectClient(null);await guard(store.delClient(id),"اتمسح");render()};
+  const dn=$("#clDelNo");if(dn)dn.onclick=()=>{S.cl.confirmDel=false;render()};
+  const go=$("#clGo");if(go)go.onclick=runPlan;
+  const st=$("#clStop");if(st)st.onclick=()=>{if(S.cl.ctl)S.cl.ctl.abort()};
+  const ps=$("#clPlanSel");if(ps)ps.onchange=e=>{S.cl.planIdx=Number(e.target.value)||0;render()};
+  const cp=$("#clCopy");if(cp)cp.onclick=()=>{const o=$("#clOut");if(!o)return;
+    const sel=()=>{const r=document.createRange();r.selectNodeContents(o);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("النص متحدد — انسخه بـ Ctrl+C")};
+    try{navigator.clipboard.writeText(o.textContent).then(()=>toast("اتنسخت"),sel)}catch(e){sel()}};
+  const ci=$("#clImg");if(ci)ci.onchange=e=>{S.cl.images=[...e.target.files].slice(0,sampleImages);render()};
+  main.querySelectorAll("[data-clthumb]").forEach(img=>{const f=S.cl.images[Number(img.dataset.clthumb)];if(f){const u=URL.createObjectURL(f);img.src=u;img.onload=()=>URL.revokeObjectURL(u)}});
+}
+
+// ---------- lead modal ----------
+function openLead(id,opts){
+  const l=id?structuredClone(S.leads.find(x=>x.id===id)):{id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),stage:"s1",createdAt:today(),months:3,log:[]};
+  if(!l)return;
+  const pk=S.cfg.packages.map(p=>p.name);
+  const root=$("#modalRoot");
+  root.innerHTML=`<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+   <div class="sheet-h"><h2 id="mTitle">${id?esc(l.company):"عميل محتمل جديد"}</h2>${l.example?'<span class="pill ex">مثال</span>':""}<div class="spacer"></div><button class="btn ghost" id="mClose" type="button" aria-label="اقفل">✕</button></div>
+   ${opts&&opts.done?`<div class="banner">سجّل اللي حصل في الملاحظة، وحدّد الخطوة الجاية وتاريخها.</div>`:""}
+   <form id="leadForm" class="form">
+    <div class="field"><label for="m_company">اسم الشركة / البراند *</label><input id="m_company" required value="${esc(l.company||"")}"></div>
+    <div class="field"><label for="m_sector">المجال</label><input id="m_sector" value="${esc(l.sector||"")}"></div>
+    <div class="field"><label for="m_contact">صاحب القرار</label><input id="m_contact" value="${esc(l.contact||"")}"></div>
+    <div class="field"><label for="m_phone">واتساب / تليفون</label><input id="m_phone" inputmode="tel" value="${esc(l.phone||"")}"></div>
+    <div class="field"><label for="m_source">المصدر</label><select id="m_source"><option value="">—</option>${SOURCES.map(s=>`<option ${l.source===s?"selected":""}>${esc(s)}</option>`).join("")}</select></div>
+    <div class="field"><label for="m_stage">المرحلة</label><select id="m_stage">${STAGES.map(s=>`<option value="${s.k}" ${l.stage===s.k?"selected":""}>${esc(s.n)}</option>`).join("")}</select></div>
+    <div class="field"><label for="m_package">الباقة المقترحة</label><select id="m_package"><option value="">—</option>${pk.concat(l.package&&!pk.includes(l.package)?[l.package]:[]).map(p=>`<option ${l.package===p?"selected":""}>${esc(p)}</option>`).join("")}</select></div>
+    <div class="field"><label for="m_monthly">القيمة الشهرية (ج.م)</label><input type="number" min="0" id="m_monthly" value="${esc(l.monthly||"")}"></div>
+    <div class="field"><label for="m_months">مدة العقد (شهور)</label><input type="number" min="1" id="m_months" value="${esc(l.months||3)}"></div>
+    <div class="field"><label for="m_owner">المسؤول</label><input id="m_owner" value="${esc(l.owner||"")}"></div>
+    <div class="field"><label for="m_nextStep">الخطوة الجاية</label><input id="m_nextStep" value="${esc(opts&&opts.done?"":(l.nextStep||""))}" placeholder="مثلاً: مكالمة مراجعة عرض السعر"></div>
+    <div class="field"><label for="m_nextDate">تاريخها</label>${dateInput("m_nextDate",opts&&opts.done?"":(l.nextDate||""))}</div>
+    <div class="field" id="lostWrap" ${l.stage==="s9"?"":"hidden"}><label for="m_lost">سبب الخسارة</label><select id="m_lost"><option value="">—</option>${LOST.map(r=>`<option ${l.lostReason===r?"selected":""}>${esc(r)}</option>`).join("")}</select></div>
+    <div class="field full" style="margin-top:4px"><h3>الحسابات</h3></div>
+    ${[["ig","إنستجرام"],["fb","فيسبوك"],["tt","تيك توك"],["site","الموقع"]].map(([k,n])=>`<div class="field"><label for="m_ln_${k}">${n}</label><input id="m_ln_${k}" dir="ltr" placeholder="لينك أو @اسم الحساب" value="${esc((l.links||{})[k]||"")}"></div>`).join("")}
+    <div class="field full"><label for="m_ln_stats">أرقام الحسابات (متابعين، ملاحظات)</label><input id="m_ln_stats" value="${esc((l.links||{}).stats||"")}"></div>
+    ${l.weak&&(l.weak.points||[]).length?`<div class="field full"><div class="panel" style="background:var(--surface-2);border:0">
+      <h3 style="margin-bottom:6px">نقاط الضعف <span class="note">(${esc(l.weak.at||"")})</span></h3>
+      <ul style="margin:0;padding-inline-start:18px">${l.weak.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+      ${l.weak.angle?`<h3 style="margin:10px 0 4px">تدخله بإيه</h3><p style="margin:0">${esc(l.weak.angle)}</p>`:""}
+      ${l.weak.offer?`<p class="note" style="margin:6px 0 0">الخدمة المقترحة: ${esc(l.weak.offer)}</p>`:""}
+    </div></div>`:""}
+    <div class="field full"><label for="m_notes">ملاحظات ثابتة</label><textarea id="m_notes">${esc(l.notes||"")}</textarea></div>
+    <div class="field full"><label for="m_log">سجّل اللي حصل (بيتضاف للسجل بتاريخ النهارده)</label><input id="m_log" placeholder="مثلاً: كلمته، طلب عرض سعر لباقة Growth"></div>
+   </form>
+   <div class="sheet-f"><button class="btn primary" id="mSave" type="button">احفظ</button>
+    ${id?`<button class="btn" id="mAudit" type="button">${l.audit?"افتح التحليل":"حلّل العميل"}</button>`:""}
+    ${id?`<span id="delWrap"><button class="btn danger" id="mDel" type="button">امسح</button></span>`:""}
+    <span class="note">${l.monthly?`قيمة العقد: ${egp(contract(l))} · احتمال القفل ${pct(prob(l.stage))}`:""}</span></div>
+   ${(l.log&&l.log.length)?`<div class="log"><h3 style="margin-bottom:6px">السجل</h3>${[...l.log].reverse().map(x=>`<div class="log-item"><time>${esc(x.t)}</time>${esc(x.text)}</div>`).join("")}</div>`:""}
+  </div></div>`;
+  const close=()=>{root.innerHTML="";document.removeEventListener("keydown",onKey)};
+  const onKey=e=>{if(e.key==="Escape")close()};
+  document.addEventListener("keydown",onKey);
+  $("#mClose").onclick=close;
+  $("#ov").addEventListener("mousedown",e=>{if(e.target.id==="ov")close()});
+  $("#m_stage").onchange=e=>{$("#lostWrap").hidden=e.target.value!=="s9"};
+  (opts&&opts.done?$("#m_log"):$("#m_company")).focus();
+  $("#mSave").onclick=async()=>{
+    const g=k=>$("#m_"+k).value.trim();
+    if(!g("company")){$("#m_company").focus();toast("اكتب اسم الشركة");return}
+    const nd=parseDMY($("#m_nextDate").value);
+    if(nd===null){$("#m_nextDate").focus();toast("التاريخ مش مظبوط. اكتبه يوم/شهر/سنة، مثلاً 30/11/2026");return}
+    const prevStage=l.stage;
+    Object.assign(l,{company:g("company"),sector:g("sector"),contact:g("contact"),phone:g("phone"),source:g("source"),stage:g("stage"),
+      package:g("package"),monthly:Number(g("monthly"))||0,months:Number(g("months"))||1,owner:g("owner"),nextStep:g("nextStep"),nextDate:nd,
+      lostReason:g("stage")==="s9"?g("lost"):"",notes:g("notes"),updatedAt:today(),
+      links:{ig:g("ln_ig"),fb:g("ln_fb"),tt:g("ln_tt"),site:g("ln_site"),stats:g("ln_stats")}});
+    l.log=Array.isArray(l.log)?l.log:[];
+    const lg=g("log"); if(lg)l.log.push({t:today(),text:lg});
+    if(prevStage!==l.stage&&id)l.log.push({t:today(),text:"المرحلة: "+stageName(prevStage)+" ← "+stageName(l.stage)});
+    if(l.stage==="s8"&&prevStage!=="s8")l.wonAt=today();
+    if(l.stage!=="s8")delete l.wonAt;
+    if(l.log.length>100)l.log=l.log.slice(-100);
+    if(isOpen(l)&&!l.nextDate)toast("اتحفظ، بس العميل ده من غير خطوة جاية");
+    close();await guard(store.saveLead(l),isOpen(l)&&!l.nextDate?null:"اتحفظ");
+  };
+  if(id)$("#mAudit").onclick=()=>{close();selectAudit(id);if(location.hash!=="#analysis")location.hash="#analysis";else render()};
+  if(id)$("#mDel").onclick=()=>{
+    $("#delWrap").innerHTML=`<span class="confirm">هتمسح ${esc(l.company)} نهائياً؟ <button class="btn sm danger" id="mDelYes" type="button">أيوه امسح</button><button class="btn sm" id="mDelNo" type="button">لأ</button></span>`;
+    $("#mDelYes").onclick=async()=>{close();await guard(store.delLead(l.id),"اتمسح")};
+    $("#mDelNo").onclick=()=>openLead(id);
+  };
+}
+
+// ---------- view bindings ----------
+function bindView(){
+  const main=$("#main");
+  main.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",e=>{if(e.target.closest("[data-done]"))return;openLead(el.dataset.open)}));
+  main.querySelectorAll("[data-done]").forEach(el=>el.addEventListener("click",()=>openLead(el.dataset.done,{done:true})));
+  if(S.view==="home")bindHome();
+  if(S.view==="analysis")bindAnalysis();
+  if(S.view==="clients")bindClients();
+  if(S.view==="pipeline"){
+    $("#fq").addEventListener("input",e=>{S.filter.q=e.target.value;render()});
+    $("#fsrc").onchange=e=>{S.filter.src=e.target.value;render()};
+    $("#fown").onchange=e=>{S.filter.owner=e.target.value;render()};
+    main.querySelectorAll(".card").forEach(c=>c.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",c.dataset.id);e.dataTransfer.effectAllowed="move"}));
+    main.querySelectorAll(".col").forEach(col=>{
+      col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("drop")});
+      col.addEventListener("dragleave",()=>col.classList.remove("drop"));
+      col.addEventListener("drop",async e=>{e.preventDefault();col.classList.remove("drop");
+        const id=e.dataTransfer.getData("text/plain");const l=S.leads.find(x=>x.id===id);const ns=col.dataset.stage;
+        if(!l||l.stage===ns)return;
+        const n=structuredClone(l);n.log=Array.isArray(n.log)?n.log:[];n.log.push({t:today(),text:"المرحلة: "+stageName(l.stage)+" ← "+stageName(ns)});
+        n.stage=ns;n.updatedAt=today();if(ns==="s8")n.wonAt=today();else delete n.wonAt;
+        if(ns==="s9"){await guard(store.saveLead(n));openLead(id);toast("اختار سبب الخسارة");return}
+        await guard(store.saveLead(n),"اتنقل لـ "+stageName(ns));
+      });
+    });
+  }
+  if(S.view==="activity"){
+    $("#a_date").onchange=e=>{const dd=parseDMY(e.target.value);if(!dd)return;const a=S.activity.find(x=>x.date===dd)||{};ACT_FIELDS.forEach(([k])=>{$("#a_"+k).value=a[k]??""});$("#a_note").value=a.note||""};
+    $("#actForm").onsubmit=async e=>{e.preventDefault();const d=parseDMY($("#a_date").value);if(!d){$("#a_date").focus();toast("التاريخ مش مظبوط. اكتبه يوم/شهر/سنة، مثلاً 30/11/2026");return}
+      const a={id:d,date:d,note:$("#a_note").value.trim()};ACT_FIELDS.forEach(([k])=>a[k]=Number($("#a_"+k).value)||0);
+      await guard(store.saveAct(a),"اتسجل يوم "+d)};
+    main.querySelectorAll("[data-delact]").forEach(b=>b.onclick=async()=>{await guard(store.delAct(b.dataset.delact),"اتمسح")});
+  }
+  if(S.view==="targets"){
+    const read=()=>{const t={};main.querySelectorAll("#tForm input").forEach(i=>{const v=Number(i.value)||0;t[i.dataset.k]=i.dataset.pct==="1"?v/100:v});return t};
+    main.querySelectorAll("#tForm input").forEach(i=>i.addEventListener("input",()=>{$("#calcOut").innerHTML=calcTiles(targetsCalc(read()))}));
+    $("#tForm").onsubmit=async e=>{e.preventDefault();const c=structuredClone(S.cfg);c.targets=read();await guard(store.saveCfg(c),"الأهداف اتحفظت")};
+  }
+  if(S.view==="playbook"){
+    main.querySelectorAll("[data-pb]").forEach(b=>b.onclick=()=>{S.pbSec=b.dataset.pb;render()});
+    main.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const pre=$("#copy_"+b.dataset.copy);const txt=pre.textContent;
+      const sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("النص متحدد — انسخه بـ Ctrl+C")};
+      try{navigator.clipboard.writeText(txt).then(()=>toast("اتنسخ"),sel)}catch(e){sel()}});
+  }
+  if(S.view==="setup"){
+    bindWorks();
+    $("#setupForm").onsubmit=async e=>{e.preventDefault();const c=structuredClone(S.cfg);
+      c.packages=c.packages.map((p,i)=>({name:$("#p_name_"+i).value.trim()||p.name,price:Number($("#p_price_"+i).value)||0,desc:$("#p_desc_"+i).value.trim()}));
+      c.stageProb={};STAGES.forEach(s=>{c.stageProb[s.k]=Math.min(100,Math.max(0,Number($("#sp_"+s.k).value)||0))/100});
+      await guard(store.saveCfg(c),"الإعدادات اتحفظت")};
+    const ce=$("#clearEx");
+    if(ce)ce.onclick=()=>{$("#exBox").innerHTML=`<span class="confirm">هتمسح كل الأمثلة (العملاء والأيام المعلّمة «مثال»)؟ <button class="btn sm danger" id="exYes" type="button">أيوه</button><button class="btn sm" id="exNo" type="button">لأ</button></span>`;
+      $("#exNo").onclick=render;
+      $("#exYes").onclick=async()=>{const ls=S.leads.filter(l=>l.example),as=S.activity.filter(a=>a.example);
+        for(const l of ls)await guard(store.delLead(l.id));for(const a of as)await guard(store.delAct(a.id));toast("الأمثلة اتمسحت")}};
+  }
+}
+
+// ---------- routing ----------
+const VIEWS=["home","dashboard","today","pipeline","analysis","clients","activity","targets","playbook","setup"];
+function route(){const h=location.hash.replace("#","");S.view=VIEWS.includes(h)?h:"home";render();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+$("#addLead").onclick=()=>openLead(null);
+
+// ---------- boot ----------
+S.view=VIEWS.includes(location.hash.replace("#",""))?location.hash.replace("#",""):"home";
+render();
+const waitClaude=()=>new Promise(res=>{let n=0;const tick=()=>{if(window.claude&&typeof window.claude.use==="function")return res(window.claude.use("db"));if(++n>30)return res(null);setTimeout(tick,100)};tick()});
+const waitSample=()=>new Promise(res=>{let n=0;const tick=()=>{if(window.claude&&typeof window.claude.use==="function")return res(window.claude.use("sample"));if(++n>30)return res(null);setTimeout(tick,100)};tick()});
+waitSample().then(async fn=>{if(!fn)return;sampleFn=fn;
+  try{const lim=await fn.limits();sampleImages=lim&&lim.images?Math.min(4,lim.images.maxCount||0):0}catch(e){sampleImages=0}
+  if(S.view==="analysis"||S.view==="clients")render()}).catch(()=>{});
+const waitAssets=()=>new Promise(res=>{let n=0;const tick=()=>{if(window.claude&&typeof window.claude.use==="function")return res(window.claude.use("assets"));if(++n>30)return res(null);setTimeout(tick,100)};tick()});
+waitAssets().then(a=>{if(a){assetsApi=a;if(S.view==="setup")render()}}).catch(()=>{});
+waitClaude().then(d=>{
+  if(d){db=d;startDb()}
+  else{localReason="البيانات دي محفوظة في المتصفح ده بس (التخزين الأونلاين مش متاح هنا). افتح الصفحة من حسابك على Claude عشان تتزامن مع الفريق.";startLocal("وضع محلي")}
+}).catch(()=>{localReason="البيانات دي محفوظة في المتصفح ده بس.";startLocal("وضع محلي")});
+})();
+</script>
+
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
